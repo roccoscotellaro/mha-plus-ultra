@@ -898,6 +898,46 @@ body.tvmode #viewSchermo{position:fixed;inset:0;transform:scale(calc(1 - var(--t
 .rg-rolls li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 6px;border:1px solid var(--line);background:var(--red-soft)}
 .rg-rolls li .btn{margin-left:auto}
 .rg-rolls small{color:var(--muted)}
+/* ===== HeroTube ===== */
+.tv-yt{--pc:#e1262f;position:absolute;inset:0;display:flex;flex-direction:column;background:#0f0f12;color:#f1f1f4;font-family:var(--f-body);overflow:hidden}
+.yt-top{display:flex;align-items:center;gap:2vw;padding:1.6vh 3vw;background:#18181c;border-bottom:1px solid #2a2a30}
+.yt-logo{display:flex;align-items:center;gap:.6vw;font-family:var(--f-display);font-size:2.4vw;letter-spacing:.02em}
+.yt-logo i{display:inline-grid;place-items:center;width:3.2vw;height:2.2vw;border-radius:.6vw;background:var(--tvy,#ffd200);color:#111;font-style:normal;font-size:1.2vw}
+.yt-search{flex:1;max-width:46vw;padding:.9vh 1.4vw;border:1px solid #33333a;border-radius:3vw;background:#0f0f12;color:#aaa;font-size:1.2vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yt-trend{margin-left:auto;padding:.6vh 1.2vw;border-radius:2vw;background:#2b1a00;color:#ffb84d;font-weight:700;font-size:1.3vw;animation:ytPulse 1.6s ease-in-out infinite}
+@keyframes ytPulse{50%{transform:scale(1.06)}}
+.yt-main{flex:1;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:2.2vw;padding:2.4vh 3vw;min-height:0}
+.yt-left{display:flex;flex-direction:column;min-height:0}
+.yt-thumb{position:relative;aspect-ratio:16/9;max-height:52vh;border-radius:1vw;overflow:hidden;background:radial-gradient(circle at 70% 40%,color-mix(in srgb,var(--pc) 70%,#fff 0%) 0,var(--pc) 35%,#111 100%)}
+.yt-thumb img{position:absolute;right:4%;bottom:0;height:115%;width:auto;max-width:60%;object-fit:contain;object-position:bottom;filter:drop-shadow(0 0 1.2vw rgba(0,0,0,.6))}
+.yt-thumb b{position:absolute;left:4%;top:8%;width:52%;font-family:var(--f-display);font-weight:400;font-size:3.1vw;line-height:.95;color:#fff;text-transform:uppercase;-webkit-text-stroke:.12vw #000;paint-order:stroke fill;text-shadow:.3vw .3vw 0 #000}
+.yt-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;width:6vw;height:6vw;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:2.4vw}
+.yt-left h2{margin:1.6vh 0 .6vh;font-size:2vw;line-height:1.15;font-weight:700}
+.yt-meta{display:flex;flex-wrap:wrap;align-items:center;gap:1vw;color:#aaa;font-size:1.35vw}
+.yt-meta .yt-num{color:#fff;font-weight:700}
+.yt-lk{margin-left:1vw;padding:.5vh 1vw;border-radius:2vw;background:#26262c;color:#fff}
+.yt-ch{display:flex;align-items:center;gap:1vw;margin-top:1.6vh}
+.yt-ch .mini{width:4.4vw;height:4.4vw;border-radius:50%;overflow:hidden;flex:none}
+.yt-ch b{display:block;font-size:1.5vw}
+.yt-ch small{color:#aaa;font-size:1.15vw}
+.yt-sub{margin-left:1.4vw;padding:.8vh 1.6vw;border-radius:2vw;background:#f1f1f4;color:#111;font-weight:700;font-size:1.2vw}
+.yt-desc{margin:1.4vh 0 0;padding:1.2vh 1.2vw;border-radius:.8vw;background:#1e1e23;color:#ddd;font-size:1.2vw;line-height:1.35}
+.yt-right{display:flex;flex-direction:column;min-height:0}
+.yt-right h3{margin:0 0 1.2vh;font-size:1.6vw}
+.yt-com{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1.3vh;overflow:hidden}
+.yt-c{display:flex;gap:.9vw;opacity:0;transform:translateY(1.2vh);transition:opacity .5s,transform .5s}
+.yt-c.on{opacity:1;transform:none}
+.yt-c .av{flex:none;display:grid;place-items:center;width:2.8vw;height:2.8vw;border-radius:50%;background:#3a3a44;font-weight:700;font-size:1.2vw}
+.yt-c.yt-p .av{background:#1f5f3a}.yt-c.yt-n .av{background:#6b1f24}.yt-c.yt-m .av{background:var(--pc)}.yt-c.yt-x .av{background:var(--tvy,#ffd200);color:#111}
+.yt-c b{font-size:1.1vw;color:#bbb}
+.yt-c p{margin:.2vh 0;font-size:1.3vw;line-height:1.3}
+.yt-c small{color:#888;font-size:1vw}
+.rg-ytcur{margin-top:10px;padding:8px;border:1px solid var(--line)}
+.rg-ytcur p{margin:0 0 6px}
+.rg-ytlist{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
+.rg-ytlist li{display:flex;align-items:center;gap:6px}
+.rg-ytlist li span{flex:1}
+.rg-ytlist li.on span{font-weight:700}
 /* ===== Test dei Quirk ===== */
 .tv-qt{position:absolute;inset:0;display:flex;flex-direction:column;padding:4vh 4vw 3vh;background:#0b1430 radial-gradient(circle at 15% 0,#7a2330 0,transparent 50%),radial-gradient(circle at 90% 100%,#23357a 0,transparent 55%);color:#f4f5fb;overflow:hidden}
 .qt-head{display:flex;align-items:flex-end;gap:2vw;border-bottom:.4vh solid var(--tvy);padding-bottom:1.2vh;margin-bottom:1.6vh;animation:exHead .6s cubic-bezier(.2,.8,.2,1) both}
@@ -1392,7 +1432,7 @@ body.tvmode #viewSchermo{position:fixed;inset:0;transform:scale(calc(1 - var(--t
 <div id="viewRegia" hidden>
   <div class="wrap rg-wrap">
     <div class="vnav-slot"></div>
-    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 19/12 · 18:20</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
+    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 19/12 · 18:16</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
     <div id="rgBody"></div>
   </div>
 </div>
@@ -3037,7 +3077,7 @@ function renderRegia(){
   const modes=[['nero','Titolo'],['scena','Scena'],['mappa','Tavolo'],['personaggio','Personaggio'],['fight','Fight'],['tg','TG']];
   const ep=R.eps.find(x=>x.id===live.epId), cl=R.clues.find(x=>x.id===live.clueId);
   const showP=live.show?(live.show.t==='pg'?(store.chars.find(c=>c.id===live.show.id)||{}).name:(pngOf(live.show.id)||{}).name):'';
-  let h=`<div class="rg-onair"><div><span class="lab">In onda sullo schermo</span><b>${esc({nero:'Schermata del titolo',scena:'Scena: '+((sc&&sc.title)||'nessuna'),personaggio:'Personaggio: '+(showP||'nessuno'),mappa:'Tavolo da gioco',fight:'Fight'+(live.fight?' · '+roundLbl(live.fight).toLowerCase():''),episodio:'Titolo episodio '+((ep&&ep.num)||''),recap:'Riassunto episodio '+((ep&&ep.num)||''),anteprima:'Anteprima del prossimo episodio',indizio:'Indizio: '+((cl&&cl.title)||''),tg:'Telegiornale',esame:'Risultati dell\'esame',test:'Test dei Quirk',classifica:'Classifica degli eroi',ammessi:'Ammessi alla 1-A'}[live.mode]||'')}</b></div>
+  let h=`<div class="rg-onair"><div><span class="lab">In onda sullo schermo</span><b>${esc({nero:'Schermata del titolo',scena:'Scena: '+((sc&&sc.title)||'nessuna'),personaggio:'Personaggio: '+(showP||'nessuno'),mappa:'Tavolo da gioco',fight:'Fight'+(live.fight?' · '+roundLbl(live.fight).toLowerCase():''),episodio:'Titolo episodio '+((ep&&ep.num)||''),recap:'Riassunto episodio '+((ep&&ep.num)||''),anteprima:'Anteprima del prossimo episodio',indizio:'Indizio: '+((cl&&cl.title)||''),tg:'Telegiornale',esame:'Risultati dell\'esame',test:'Test dei Quirk',yt:'HeroTube',classifica:'Classifica degli eroi',ammessi:'Ammessi alla 1-A'}[live.mode]||'')}</b></div>
     <div class="rg-modes">${modes.map(([m,l])=>`<button class="btn sm${live.mode===m?' primary':''}" data-rg="mode" data-v="${m}"${m==='fight'&&!live.fight?' disabled':''}>${l}</button>`).join('')}</div>
     <div class="rg-row" style="margin-top:6px;align-items:center"><span class="hint" style="margin:0">Margine TV (se taglia i bordi):</span><button class="btn sm" data-rg="safe" data-d="-1" aria-label="Riduci margine">−</button><b>${+live.safe||0}%</b><button class="btn sm" data-rg="safe" data-d="1" aria-label="Aumenta margine">+</button></div>${rcStepBar()}</div>`;
   // musica
@@ -3101,6 +3141,7 @@ function renderRegia(){
     </div></section>`;
   // scene
   h+=qtHtml();
+  h+=ytHtml();
   h+=`<section class="rg-box"><div class="rg-h"><h3>Scene</h3><button class="btn sm primary" data-rg="newscene">+ Nuova scena</button></div>
     <div class="rg-grid">${R.scenes.map(s=>`<article class="rg-card${s.id===live.sceneId?' on':''}"><div class="rg-thumb" style="${srcOf(s.img)?`background-image:url('${srcOf(s.img)}')`:''}"><span>${esc(s.title||'Senza titolo')}</span></div>
       <div class="rg-cb"><small>${esc(s.sub||'')}</small><div class="rg-acts"><button class="btn sm primary" data-rg="showscene" data-id="${esc(s.id)}">Mostra</button><button class="btn sm" data-rg="editscene" data-id="${esc(s.id)}">Modifica</button></div></div></article>`).join('')||'<p class="empty">Nessuna scena. Creane una con immagine e brano.</p>'}</div></section>`;
@@ -3297,6 +3338,7 @@ function readEditor(){
 }
 document.addEventListener('input',e=>{
   const t=e.target; if(!t.closest('#viewRegia')) return;
+  { const YF={ytTitle:'title',ytText:'text',ytRoll:'roll',ytExtra:'extra',ytCh:'chName'}; if(YF[t.id]){ R.ytf=R.ytf||{}; R.ytf[YF[t.id]]=t.value; return; } }
   if(t.id==='aRoll'){ atk.roll=t.value; atk.dmg=''; atk._auto=null; keepFocus('aRoll'); }
   else if(t.id==='aMd'){ atk.md=t.value; atk.dmg=''; atk._auto=null; keepFocus('aMd'); }
   else if(t.id==='aDmg'){ atk.dmg=t.value; const b=document.querySelector('[data-rg="apply"]'); if(b) b.disabled=t.value===''; }
@@ -3306,6 +3348,12 @@ document.addEventListener('input',e=>{
 function keepFocus(id){ const el=document.getElementById(id); const pos=el&&el.selectionStart; renderRegia(); const n=document.getElementById(id); if(n){ n.focus(); try{ n.setSelectionRange(pos,pos); }catch(e){} } }
 document.addEventListener('change',e=>{
   const t=e.target; if(!t.closest('#viewRegia')) return;
+  if(t.id==='ytPg'){ R.ytf=R.ytf||{}; R.ytf.pg=t.value; R.ytf.chName=null; renderRegia(); return; }
+  if(t.id==='ytTone'){ (R.ytf=R.ytf||{}).tone=t.value; return; }
+  if(t.id==='ytFant'){ (R.ytf=R.ytf||{}).fant=t.checked; return; }
+  if(t.id==='ytHot'){ (R.ytf=R.ytf||{}).hot=t.checked; return; }
+  if(t.id==='ytSubs'){ const f=R.ytf||{}; if(f.pg){ ytCh(f.pg).subs=Math.max(0,+t.value||0); saveLive(); } return; }
+  if(t.id==='ytCh'){ const f=R.ytf||{}; if(f.pg&&t.value.trim()){ ytCh(f.pg).name=t.value.trim(); saveLive(); } return; }
   if(t.id==='rgTrack'){ live.music.track=t.value; live.music.playing=!!t.value; saveLive(); }
   else if(t.id==='bPg'){ R.bPg=t.value; renderRegia(); }
   else if(t.id==='rgAuto'){ live.music.auto=t.checked; saveLive(); }
@@ -3334,6 +3382,12 @@ document.addEventListener('click',async e=>{
   else if(a==='useroll'){ const p=part(b.dataset.k); const t=p&&p.lastRoll; if(!t) return; atk.from=p.key; if(atk.ab!==t.k){ atk.ab=t.k; atk.defK=''; atk.defN=''; } atk.roll=String(t.tot); atk.md=String(t.md===1?1:t.md); atk.dmg=''; atk._auto=null; renderRegia(); }
   else if(a==='useinit'){ const p=part(b.dataset.k); const t=p&&p.lastRoll; const o=live.fight&&live.fight.order.find(x=>x.key===b.dataset.k); if(!t||!o) return; o.init=t.tot; o.fant=!!t.fant; saveLive(); renderRegia(); }
   else if(a==='safe'){ live.safe=Math.max(0,Math.min(10,(+live.safe||0)+(+b.dataset.d||0))); saveLive(); renderRegia(); }
+  else if(a==='ytpub'){ ytPublish(); }
+  else if(a==='ytshow'){ if(ytCur()){ live.mode='yt'; saveLive(); renderRegia(); } }
+  else if(a==='ytst'){ const v=ytCur(); if(v){ ytStageSet(v,+b.dataset.v||0); live.mode='yt'; saveLive(); renderRegia(); } }
+  else if(a==='ytsel'){ ytS().cur=id; live.mode='yt'; saveLive(); renderRegia(); }
+  else if(a==='ytdel'){ if(!confirm('Elimino questo video dal canale?')) return; const y=ytS(); y.vids=y.vids.filter(x=>x.id!==id); if(y.cur===id) y.cur=(y.vids[0]||{}).id||''; if(live.mode==='yt'&&!y.cur) live.mode='nero'; saveLive(); renderRegia(); }
+  else if(a==='ytroll'){ const f=R.ytf=R.ytf||{}; const c=store.chars.find(x=>x.id===f.pg); const E=+((c&&c.ab)||{}).E||0; const d=[d6(),d6(),d6()]; const fa=d[1]===1; f.roll=d[0]+(fa?6:d[1])+d[2]+E; f.fant=fa; renderRegia(); toast('Tiro: '+f.roll+(fa?' · Fantastico!':'')); }
   else if(a==='qtshow'){ qtS(); live.mode='test'; saveLive(); renderRegia(); }
   else if(a==='qtev'){ qtS().ev=Math.max(0,Math.min(QT_EV.length,+b.dataset.v||0)); saveLive(); renderRegia(); }
   else if(a==='qtreset'){ if(!confirm('Azzero tutti i punteggi del test?')) return; live.qt={ev:0,sc:{},fa:{},png:qtS().png}; saveLive(); renderRegia(); }
@@ -3474,6 +3528,7 @@ function renderTV(){
       ${img?`<div class="cimg"><img src="${esc(img)}" alt=""><div class="cover" style="height:${100-step*25}%"><span>?</span></div></div>`:''}
       <div class="ctext">${lines.map((l,i)=>`<p class="${i<k?'':'hid'}">${i<k?esc(l):'█████ ███ ██████'}</p>`).join('')}</div></div></div>`;
   } else if(live.mode==='test'){ h=tvTest();
+  } else if(live.mode==='yt'){ h=tvYt();
   } else if(live.mode==='esame'){ h=tvExam();
   } else if(live.mode==='classifica'){ h=tvChart();
   } else if(live.mode==='ammessi'){ h=tvAdmit();
@@ -3539,6 +3594,140 @@ function examRows(){
   return L;
 }
 function colsFor(n,max){ const cols=n>max?2:1; const rows=Math.max(1,Math.ceil(n/cols)); return {cols,rows}; }
+/* ---------- HeroTube: il canale video di un PG e le reazioni simulate ---------- */
+const YT_TONES=[['eroico','Eroico / ispirazionale'],['divertente','Divertente / sfida'],['tutorial','Tutorial sul Quirk'],['vlog','Vlog dalla U.A.'],['polemica','Opinione / polemica'],['rivelazione','Rivelazione / scoop']];
+const YT_TMUL={eroico:1,divertente:1.3,tutorial:.8,vlog:.9,polemica:1.6,rivelazione:1.8};
+const YT_STF=[.08,.45,1], YT_STL=['Appena pubblicato','Dopo un giorno','Dopo una settimana'], YT_STC=[4,8,14];
+const YT_POS=['Questo canale merita molto di più!','Già fan di {pg}.','Ok, iscritto.','Mi hai fatto venire voglia di provare a entrare alla U.A.','Finalmente un eroe che parla come noi.','Lo sto facendo vedere a tutta la classe 😂','Plus Ultra! 💪','Tra dieci anni dirò: lo seguivo da prima che diventasse famoso.','Video del giorno, non si discute.','Più video così, per favore!'];
+const YT_NEG=['Ennesimo studente della U.A. che si crede già un pro.','Clickbait.','Audio pessimo, non si capisce niente.','Ma i compiti non li fai?','Tra qualche anno i Quirk spariscono e tu cosa fai, i balletti?','Noioso. Next.','Chi ti ha dato il permesso di filmare a scuola?','Due minuti della mia vita che non torneranno.'];
+const YT_TP={
+ eroico:{p:['Quando hai detto «{q}» mi sono venuti i brividi.','Questo è lo spirito di un vero eroe.','Mia sorella piccola ora vuole fare l\'eroina per colpa tua ❤️'],n:['Facile fare l\'eroe davanti a una telecamera.','Prima salva qualcuno, poi fai i video.']},
+ divertente:{p:['Sto piangendo dal ridere 😭','«{q}» l\'ho rivisto dieci volte.','Il blooper alla fine vale tutto il video 😂'],n:['Cringe.','Non fa ridere, mi dispiace.']},
+ tutorial:{p:['Finalmente qualcuno spiega come funziona un Quirk come il tuo!','Utilissimo, salvato.','Mio fratello ha un Quirk simile: gli giro il video.'],n:['Spiegato male.','Tanto chi ce l\'ha ancora un Quirk?']},
+ vlog:{p:['Adoro vedere com\'è davvero la U.A. da dentro!','Voglio il tour del dormitorio!','La mensa della U.A. sembra un ristorante 😍'],n:['A chi interessa cosa mangi a pranzo?','Video inutile.']},
+ polemica:{p:['Grazie per avere il coraggio di dirlo.','«{q}» Qualcuno doveva dirlo.','Condiviso ovunque. La gente deve sapere.'],n:['Fake news.','Ti faranno espellere per questo video.','Parli senza prove.','Chi ti paga?']},
+ rivelazione:{p:['Aspetta… è VERO?','Ho i brividi. Che cosa sta succedendo davvero?','«{q}» Ricordatevi di questo momento.'],n:['Teoria del complotto da quattro soldi.','Tutto inventato per le views.','Segnalato.']}
+};
+const YT_TOPIC=[
+ [/shield|aegis/i,['Shield è un eroe vero, rispetto!','Non toccate Shield 😡'],['Shield arriva sempre quando ci sono le telecamere… strano, no?','Ho sempre avuto un brutto presentimento su Shield.']],
+ [/dimenticat|senza quirk|quirkless|presidio/i,['Finalmente qualcuno dà voce ai Dimenticati.','Mio padre è un Dimenticato. Grazie per questo video.'],['I Dimenticati sono violenti, l\'abbiamo visto al TG.']],
+ [/hawks/i,['Hawks come prof?? Che invidia','Hawks anche senza ali resta il più figo.'],[]],
+ [/deku|preside/i,['Deku preside è la cosa più bella successa alla U.A.'],[]],
+ [/ferrovecchio|esame|zero|robot/i,['Io ero all\'esame: il robot gigante era terrificante.'],['Quell\'attacco all\'esame puzza di messinscena.']],
+ [/senza volto|faccia|facade|volto/i,['Ok, adesso guardo tutti in faccia due volte 😨'],['Un uomo che cambia faccia? Sì, e io sono All Might.']],
+ [/quirk/i,['I Quirk stanno sparendo e noi li guardiamo nei video. Bello e triste.'],[]]
+];
+const YT_MATE=['Non male. Io però l\'avrei fatto meglio.','Ci sono anch\'io nel video? 👀','Grande {pgf}! Domani a lezione mi firmi l\'autografo 😂','Ma quando l\'hai girato?!'];
+const YT_UA=['hero','plusultra','ua','quirk','shibuya','neko','tokyo','musutafu','sky','night','ramen','mecha','otaku','pro','silent','kaze','hoshi','yuki'], YT_UB=['fan','_watcher','lover','99','2046','_kun','_chan','boy','girl','news','_jp','77','_ita','hunter'];
+function ytRng(seed){ let h=2166136261; for(const ch of String(seed)){ h^=ch.charCodeAt(0); h=Math.imul(h,16777619); } return ()=>{ h+=0x6D2B79F5; let t=h; t=Math.imul(t^t>>>15,t|1); t^=t+Math.imul(t^t>>>7,t|61); return ((t^t>>>14)>>>0)/4294967296; }; }
+function ytS(){ if(!live.yt||typeof live.yt!=='object') live.yt={ch:{},vids:[],cur:''}; const y=live.yt; y.ch=y.ch||{}; y.vids=Array.isArray(y.vids)?y.vids:[]; return y; }
+function ytCh(pgId){ const y=ytS(), c=store.chars.find(x=>x.id===pgId); if(!y.ch[pgId]) y.ch[pgId]={name:((c&&(c.hero||c.name))||'Canale')+' Channel',subs:0}; return y.ch[pgId]; }
+function ytQuote(t,r){ const L=String(t||'').split(/(?<=[.!?…])\s+|\n+/).map(x=>x.trim().replace(/^[«"“]|[»"”]$/g,'')).filter(x=>{ const w=x.split(/\s+/).length; return w>=5&&w<=16; }); if(L.length) return L[Math.floor(r()*L.length)].replace(/[.]$/,''); const w=String(t||'').trim().split(/\s+/).filter(Boolean); return w.length>=3?w.slice(0,8).join(' ')+(w.length>8?'…':''):''; }
+function ytFmt(n){ n=Math.round(+n||0); if(n>=1e6) return (n/1e6).toFixed(n>=1e7?0:1).replace('.',',')+' Mln'; if(n>=1e4) return Math.round(n/1e3)+'K'; if(n>=1e3) return (n/1e3).toFixed(1).replace('.',',')+'K'; return String(n); }
+function ytGen(f,pg,subsBefore,id){
+  const r=ytRng(id+'|'+f.title+'|'+f.roll), pick=a=>a[Math.floor(r()*a.length)];
+  const roll=+f.roll||0, tier=f.fant?4:roll>=18?3:roll>=14?2:roll>=9?1:0, tone=f.tone||'eroico', hot=!!f.hot;
+  const base=300+subsBefore*1.5;
+  const views=Math.max(37,Math.round(base*[.4,1,2.2,4,10][tier]*(YT_TMUL[tone]||1)*(hot?1.8:1)*(.8+r()*.45)));
+  let pos=[.3,.55,.7,.82,.9][tier]; if(tone==='polemica'||tone==='rivelazione') pos-=.15; if(hot) pos-=.05; pos=Math.max(.15,Math.min(.95,pos));
+  const eng=[.02,.04,.06,.08,.1][tier]*(tone==='polemica'?1.3:1);
+  const likes=Math.round(views*eng*pos), dis=Math.round(views*eng*(1-pos)*.6);
+  const subsGain=Math.round(views*[.002,.006,.012,.02,.035][tier]*(tone==='polemica'?.7:1));
+  const nCom=Math.max(3,Math.round(views*[.004,.007,.01,.012,.015][tier]*(tone==='polemica'||tone==='rivelazione'?1.8:1)));
+  const trend=(tier>=3&&views>4000)||f.fant?(f.fant?1+Math.floor(r()*5):3+Math.floor(r()*27)):0;
+  const pgName=(pg&&(pg.name||pg.hero))||'', pgf=pgName.split(/\s+/)[0]||pgName, q=ytQuote(f.text,r), hay=(f.title||'')+' '+(f.text||'');
+  const user=()=>'@'+pick(YT_UA)+pick(YT_UB);
+  const fill=t=>t.replace(/\{pg\}/g,pgName).replace(/\{pgf\}/g,pgf).replace(/\{q\}/g,q);
+  const usable=t=>q||t.indexOf('{q}')<0;
+  const C=[];
+  // commenti scritti dal master: "utente: testo"
+  String(f.extra||'').split('\n').map(x=>x.trim()).filter(Boolean).forEach(l=>{ const i=l.indexOf(':'); C.push({u:i>0?(l.slice(0,i).trim().replace(/^@?/,'@')):user(),t:i>0?l.slice(i+1).trim():l,m:'x'}); });
+  const TP=YT_TP[tone]||YT_TP.eroico, topics=YT_TOPIC.filter(([re])=>re.test(hay));
+  const mates=R.pngs.filter(p=>/1\s*-?\s*a\b/i.test(folderOf(p))&&(p.kind||'')!=='nemico');
+  const used=new Set(C.map(c=>c.t));
+  const want=14;
+  let guard=0;
+  while(C.length<want&&guard++<200){
+    const good=r()<pos, roll2=r();
+    let t='', u=user(), m=good?'p':'n';
+    if(roll2<.12&&mates.length&&good){ const p=pick(mates); u='@'+String(p.hero||p.name||'compagno').replace(/\s*\(.*?\)\s*/g,'').replace(/\s+/g,'_').toLowerCase(); t=/sora/i.test(p.name||'')?'Carino. Il mio avrà più visualizzazioni.':pick(YT_MATE); m='m'; }
+    else if(roll2<.42&&topics.length){ const tp=pick(topics); const L=good?tp[1]:(tp[2].length?tp[2]:tp[1]); t=pick(L); }
+    else if(roll2<.75){ const L=(good?TP.p:TP.n).filter(usable); t=L.length?pick(L):''; }
+    if(!t){ t=pick(good?YT_POS:YT_NEG); }
+    t=fill(t); if(used.has(t)) continue; used.add(t);
+    C.push({u,t,m});
+  }
+  C.forEach((c,i)=>{ c.l=Math.max(0,Math.round(likes*(c.m==='n'?.01:.04)*(r()*1.2+.1)/(1+i*.4))); });
+  return {views,likes,dis,subsGain,nCom,trend,tier,comments:C};
+}
+function ytShown(v,st){ const x=v.comments.filter(c=>c.m==='x').length; return Math.min(v.comments.length,Math.max(x,Math.min(YT_STC[st],Math.ceil(v.nCom*YT_STF[st])))); }
+function ytCur(){ const y=ytS(); return y.vids.find(v=>v.id===y.cur)||null; }
+function ytStageSet(v,st){ const ch=ytCh(v.pg); v.stage=Math.max(0,Math.min(2,st)); v.stAt=Date.now(); ch.subs=Math.max(0,(+v.subsBefore||0)+Math.round((+v.subsGain||0)*YT_STF[v.stage])); }
+function ytPublish(){
+  const f=R.ytf||{}; const c=store.chars.find(x=>x.id===f.pg); if(!c){ toast('Scegli il PG del canale'); return; }
+  if(!String(f.title||'').trim()){ toast('Scrivi il titolo del video'); return; }
+  const y=ytS(), ch=ytCh(c.id); if(f.chName) ch.name=f.chName; const before=+ch.subs||0, id=rid();
+  const g=ytGen(f,c,before,id);
+  const v=Object.assign({id,pg:c.id,title:String(f.title).trim(),text:String(f.text||''),tone:f.tone||'eroico',roll:+f.roll||0,fant:!!f.fant,hot:!!f.hot,at:Date.now(),subsBefore:before},g);
+  y.vids.unshift(v); y.vids=y.vids.slice(0,30); y.cur=id; ytStageSet(v,0); live.mode='yt';
+  R.ytf=Object.assign({},f,{title:'',text:'',roll:'',fant:false,extra:''});
+  saveLive(); renderRegia(); toast('Video pubblicato su HeroTube');
+}
+function ytVals(v,now){
+  const st=v.stage||0, f1=YT_STF[st], f0=st?YT_STF[st-1]:0, k=Math.min(1,Math.max(0,((now||Date.now())-(+v.stAt||0))/25000)), e=1-Math.pow(1-k,3), f=f0+(f1-f0)*e;
+  return {views:v.views*f,likes:v.likes*f,dis:v.dis*f,com:v.nCom*f,subs:(+v.subsBefore||0)+(+v.subsGain||0)*f,k};
+}
+function ytHtml(){
+  const y=ytS(), f=R.ytf=R.ytf||{pg:(store.chars[0]||{}).id||'',tone:'eroico'}; const ch=f.pg?ytCh(f.pg):null; const v=ytCur();
+  const pgOpt=store.chars.map(c=>opt(c.id,c.name||c.hero||'PG',f.pg)).join('');
+  const mine=y.vids.filter(x=>x.pg===f.pg);
+  return `<section class="rg-box"><div class="rg-h"><h3>HeroTube · canale di un PG</h3><div class="rg-acts">${v?`<button class="btn sm primary" data-rg="ytshow">${live.mode==='yt'?'In onda':'Mostra sulla TV'}</button>`:''}</div></div>
+    <p class="hint" style="margin:0 0 6px">Il giocatore ti dice cosa vuole dire nel video; tu lo scrivi qui, fai tirare il d616 (Ego, o l'abilità che ti sembra giusta) e premi Pubblica. Visualizzazioni, like, iscritti e commenti si calcolano dal tiro, dal tono e dagli argomenti.</p>
+    <div class="rg-form">
+      <label>PG del canale<select id="ytPg">${pgOpt}</select></label>
+      <label>Nome del canale<input id="ytCh" value="${esc((f.chName!=null?f.chName:(ch&&ch.name))||'')}"></label>
+      <label>Iscritti attuali<input id="ytSubs" type="number" inputmode="numeric" value="${ch?(+ch.subs||0):0}"></label>
+      <label>Tono del video<select id="ytTone">${YT_TONES.map(([k,l])=>opt(k,l,f.tone||'eroico')).join('')}</select></label>
+      <label class="w2">Titolo del video<input id="ytTitle" value="${esc(f.title||'')}" placeholder="Ho affrontato lo Zero all'esame della U.A.!"></label>
+      <label class="w2">Cosa dice nel video (le sue parole: i commenti citano le frasi)<textarea id="ytText" rows="4">${esc(f.text||'')}</textarea></label>
+      <label>Totale del tiro<input id="ytRoll" type="number" inputmode="numeric" value="${esc(String(f.roll??''))}"></label>
+      <div class="rg-row" style="align-items:flex-end"><button class="btn sm" data-rg="ytroll">🎲 Tira (Ego)</button><label class="rg-chk"><input type="checkbox" id="ytFant"${f.fant?' checked':''}> Fantastico</label><label class="rg-chk"><input type="checkbox" id="ytHot"${f.hot?' checked':''}> Argomento caldo</label></div>
+      <label class="w2">Commenti scritti da te, uno per riga: utente: testo (facoltativi, compaiono per primi)<textarea id="ytExtra" rows="2" placeholder="@shield_official: Bel video, ragazzo. Passa dalla mia agenzia.">${esc(f.extra||'')}</textarea></label>
+    </div>
+    <div class="rg-acts"><button class="btn primary" data-rg="ytpub">Pubblica e mostra sulla TV</button></div>
+    ${v?`<div class="rg-ytcur"><p><b>${esc(v.title)}</b> · ${esc((store.chars.find(c=>c.id===v.pg)||{}).name||'')}<br><small>Tiro ${v.roll}${v.fant?' · Fantastico':''} · a fine settimana: ${ytFmt(v.views)} visualizzazioni, ${ytFmt(v.likes)} like, +${ytFmt(v.subsGain)} iscritti${v.trend?' · #'+v.trend+' in tendenza':''}</small></p>
+      <div class="rg-modes">${YT_STL.map((l,i)=>`<button class="btn sm${(v.stage||0)===i?' primary':''}" data-rg="ytst" data-v="${i}">${l}</button>`).join('')}</div></div>`:''}
+    ${mine.length?`<details class="rg-fold"><summary>Video del canale (${mine.length})</summary><ul class="rg-ytlist">${mine.map(x=>`<li${x.id===y.cur?' class="on"':''}><span>${esc(x.title)} · ${ytFmt(x.views*YT_STF[x.stage||0])} vis.</span><button class="btn sm ghost" data-rg="ytsel" data-id="${esc(x.id)}">Mostra</button><button class="btn sm ghost" data-rg="ytdel" data-id="${esc(x.id)}" aria-label="Elimina video">✕</button></li>`).join('')}</ul></details>`:''}
+  </section>`;
+}
+function tvYt(){
+  const v=ytCur(); if(!v) return `<div class="tv-title"><p class="k">HeroTube: nessun video</p></div>`;
+  const c=store.chars.find(x=>x.id===v.pg)||{}, ch=ytCh(v.pg), w=whoOf(c.name||c.hero)||{color:c.color};
+  const m=IMG[c.id]||{}, fig=m.hero||m.uniform||m.casual||portraitOf(c)||'';
+  const col=/^#[0-9a-f]{6}$/i.test(w.color||'')?w.color:'#e1262f';
+  const st=v.stage||0, list=v.comments.slice(0,ytShown(v,st));
+  const ago=['adesso','1 giorno fa','1 settimana fa'][st];
+  return `<div class="tv-yt" data-yt="${esc(v.id)}" style="--pc:${col}">
+    <div class="yt-top"><span class="yt-logo"><i>▶</i>HeroTube</span><span class="yt-search">${esc(v.title)}</span>${v.trend&&st>0?`<span class="yt-trend">🔥 #${v.trend} in tendenza</span>`:''}</div>
+    <div class="yt-main"><div class="yt-left">
+      <div class="yt-thumb">${fig?`<img src="${esc(fig)}" alt="">`:''}<b>${esc(v.title)}</b><span class="yt-play">▶</span></div>
+      <h2>${esc(v.title)}</h2>
+      <div class="yt-meta"><span class="yt-num" data-k="views">0</span> visualizzazioni · ${ago}
+        <span class="yt-lk">👍 <b class="yt-num" data-k="likes">0</b></span><span class="yt-lk">👎 <b class="yt-num" data-k="dis">0</b></span></div>
+      <div class="yt-ch">${miniHtml(w,c.name)}<div><b>${esc(ch.name)}</b><small><span class="yt-num" data-k="subs">0</span> iscritti</small></div><span class="yt-sub">Iscriviti</span></div>
+      ${v.text?`<p class="yt-desc">${esc(v.text).slice(0,260)}${v.text.length>260?'…':''}</p>`:''}
+    </div>
+    <div class="yt-right"><h3><span class="yt-num" data-k="com">0</span> commenti</h3>
+      <ul class="yt-com">${list.map((x,i)=>`<li class="yt-c yt-${x.m}" data-i="${i}"><span class="av">${esc((x.u.replace('@','')[0]||'?').toUpperCase())}</span><div><b>${esc(x.u)}</b><p>${esc(x.t)}</p><small>👍 ${ytFmt(x.l*YT_STF[st])}</small></div></li>`).join('')}</ul></div></div></div>`;
+}
+function ytTick(){
+  const el=document.querySelector('#tvStage .tv-yt'); if(!el) return; const v=ytCur(); if(!v||el.dataset.yt!==v.id) return;
+  const now=Date.now(), x=ytVals(v,now);
+  el.querySelectorAll('.yt-num').forEach(n=>{ const val=x[n.dataset.k]; const t=n.dataset.k==='subs'||n.dataset.k==='views'?ytFmt(val):n.dataset.k==='com'?String(Math.max(Math.round(val),el.querySelectorAll('.yt-c.on').length)):String(Math.round(val)); if(n.textContent!==t) n.textContent=t; });
+  const prevN=v.stage?ytShown(v,v.stage-1):0, el2=now-(+v.stAt||0);
+  el.querySelectorAll('.yt-c').forEach(li=>{ const i=+li.dataset.i; const on=i<prevN||el2>1500+(i-prevN)*2200; li.classList.toggle('on',on); });
+}
+setInterval(ytTick,200);
 /* ---------- Test dei Quirk (il test di Aizawa, condotto da Hawks) ---------- */
 const QT_EV=[{n:'Lancio della palla',ab:['M','L']},{n:'50 metri',ab:['A']},{n:'Presa al dinamometro',ab:['M']},{n:'Flessibilità e salto',ab:['A']},{n:'Resistenza',ab:['R']},{n:'Percorso libero',ab:['M','A','R','V','E','L']}];
 function qtS(){ if(!live.qt||typeof live.qt!=='object') live.qt={ev:0,sc:{},fa:{},png:true}; const q=live.qt; q.sc=q.sc||{}; q.fa=q.fa||{}; if(q.png==null) q.png=true; return q; }
