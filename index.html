@@ -1051,6 +1051,36 @@ body.tvmode #viewSchermo{position:fixed;inset:0;transform:scale(calc(1 - var(--t
 .tv-map .mp-turn .tv-turn span{font-size:1.5vw}
 .tv-map .mp-turn .tv-turn b{font-size:3.6vw}
 
+.mp-ranges,.mp-fx{position:absolute;inset:0;pointer-events:none}
+.mp-range{position:absolute;transition:all .35s ease}
+.mp-range.run{background:rgba(255,225,0,.16);box-shadow:inset 0 0 0 max(2px,.22cqw) rgba(255,225,0,.85)}
+.mp-range.best{box-shadow:inset 0 0 0 max(1px,.16cqw) rgba(96,165,250,.9);background:rgba(96,165,250,.07);outline:max(1px,.14cqw) dashed rgba(96,165,250,.9);outline-offset:-.6cqw}
+.mp-aim{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:900}
+.mp-aim line{stroke:#e1262f;stroke-width:3;stroke-dasharray:10 8;animation:mpDash .8s linear infinite}
+.mp-aimlbl{position:absolute;z-index:901;transform:translate(-50%,-50%);font:400 max(10px,1.1cqw)/1 var(--f-display);letter-spacing:.04em;color:#fff;background:#e1262f;padding:.25cqw .6cqw;box-shadow:.2cqw .2cqw 0 #000;pointer-events:none;white-space:nowrap}
+.mp-fx{z-index:950}
+.mp-shot{position:absolute;inset:0;width:100%;height:100%}
+.mp-shot line{stroke:#ffe100;stroke-width:6;stroke-linecap:round;animation:mpShot .8s ease-out both}
+.mp-shot.miss line{stroke:#9ca3af;stroke-dasharray:6 6}
+.mp-pop{position:absolute;transform:translate(-50%,-50%);text-align:center;animation:mpPopTxt 2.5s cubic-bezier(.2,1.4,.4,1) both;white-space:nowrap}
+.mp-pop b{display:block;font:400 calc(3.4cqw)/1 var(--f-display);color:#fff;-webkit-text-stroke:.12cqw #000;text-shadow:.3cqw .3cqw 0 #e1262f}
+.mp-pop.fant b{color:#ffe100;font-size:4.2cqw}
+.mp-pop.miss b{color:#d1d5db;text-shadow:.3cqw .3cqw 0 #000}
+.mp-pop span{display:inline-block;margin-top:.4cqw;font:400 1.6cqw/1 var(--f-display);color:#fff;background:#e1262f;padding:.2cqw .6cqw}
+.mp-tok.hitme{animation:mpShake .45s}
+@keyframes mpDash{to{stroke-dashoffset:-18}}
+@keyframes mpShot{from{stroke-dasharray:0 200;opacity:1}60%{stroke-dasharray:200 0;opacity:1}to{opacity:0}}
+@keyframes mpPopTxt{0%{opacity:0;transform:translate(-50%,-20%) scale(.3)}15%{opacity:1;transform:translate(-50%,-90%) scale(1.15)}75%{opacity:1;transform:translate(-50%,-110%) scale(1)}100%{opacity:0;transform:translate(-50%,-160%)}}
+@keyframes mpShake{20%{transform:translateX(-8%)}40%{transform:translateX(8%)}60%{transform:translateX(-5%)}80%{transform:translateX(4%)}}
+.mp-tok.over[data-dist]::before{background:#e1262f;color:#fff;box-shadow:.2cqw .2cqw 0 #000}
+.tv-map .mp-mv{font-family:var(--f-display);font-size:1.7vw;letter-spacing:.04em;color:#fff;background:rgba(7,9,15,.85);padding:.4vh 1vw;border-left:.4vw solid var(--tvy)}
+.tv-map .mp-mv em{font-style:normal;color:var(--tvy)}
+.tv-map .mp-log{position:absolute;left:2vw;bottom:3vh;z-index:5;margin:0;padding:0;list-style:none;max-width:46vw;pointer-events:none}
+.tv-map .mp-log li{font-size:1.5vw;line-height:1.3;color:#fff;background:rgba(7,9,15,.82);padding:.5vh 1vw;margin-top:.6vh;border-left:.35vw solid #e1262f}
+.tv-map .mp-log li:not(:first-child){opacity:.7;font-size:1.25vw}
+.rg-dist{margin:4px 0;font-size:14px}
+.rg-dist.far{color:#e1262f;font-weight:600}
+
 /* riassunto dinamico: una frase alla volta, avanza con un tocco */
 .tv-rc{position:absolute;inset:0;overflow:hidden;background:#07090f;color:#fff}
 .tv-rc::before{content:"";position:absolute;left:50%;top:50%;width:300vmax;height:300vmax;margin:-150vmax 0 0 -150vmax;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,225,0,.07) 0 4deg,transparent 4deg 9deg);animation:rcSpin 60s linear infinite}
@@ -1362,7 +1392,7 @@ body.tvmode #viewSchermo{position:fixed;inset:0;transform:scale(calc(1 - var(--t
 <div id="viewRegia" hidden>
   <div class="wrap rg-wrap">
     <div class="vnav-slot"></div>
-    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 19/12 · 17:30</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
+    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 19/12 · 18:20</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
     <div id="rgBody"></div>
   </div>
 </div>
@@ -3187,6 +3217,7 @@ function editorHtml(){
       <div class="rg-acts" style="grid-column:1/-1"><button class="btn sm" data-rg="addlook">+ Aspetto</button><button class="btn sm ghost" data-rg="addlook" data-preset="scuola">+ Set scuola (uniforme, costume, casual)</button><button class="btn sm ghost" data-rg="addlook" data-preset="base">+ Forma base</button></div>
       <div class="rg-sec">Statistiche Marvel</div>
       <label>Rank<input id="eRank" type="number" min="1" max="6" value="${+o.rank||1}"></label>
+      <label>Corsa in caselle<input id="eRun" type="number" min="0" max="60" placeholder="auto: 5 + Agilità/5" value="${+o.run>0?+o.run:''}"></label>
       <div class="rg-abs">${ABK.map(k=>`<label>${k}<input id="eAb${k}" type="number" min="-3" max="9" value="${+((o.ab||{})[k])||0}"></label>`).join('')}</div>
       <label>Salute massima<input id="eHp" type="number" min="0" value="${+o.hpMax||0}"></label>
       <label>Concentrazione massima<input id="eFc" type="number" min="0" value="${+o.fcMax||0}"></label>
@@ -3241,7 +3272,7 @@ function fightHtml(){
         ${A&&A.kind==='pg'?`<label>Con quale tecnica<select id="aPw">${opt('','— attacco normale —',atk.pw)}${pgMoves(store.chars.find(c=>c.id===A.key.slice(3))).map(m=>opt(m.en,m.nick?m.nick+' ('+m.it+')':m.it,atk.pw)).join('')}</select></label>
         ${atk.pw?`<label class="rg-chk"><input type="checkbox" id="aFx"${atk.fx?' checked':''}> Animazione della tecnica sulla TV quando colpisce</label>`:''}`:''}
         <div class="seg rg-seg" role="group" aria-label="Con cosa attacca">${['M','A','E','L'].map(k=>`<button data-rg="ab" data-v="${k}" aria-pressed="${atk.ab===k}">${ABN[k]}</button>`).join('')}</div>
-        <p class="rg-def">${T?`${esc(T.name)} si difende con <b>${defAlt?esc(defAlt):ABN[defK]} ${def}</b>${atk.defK&&atk.defN?` <small>(${esc(atk.defN)}: ${ABN[atk.ab]} contro ${ABN[defK]})</small>`:''}`:'Scegli il bersaglio per vedere la sua difesa.'}</p>
+        <p class="rg-def">${T?`${esc(T.name)} si difende con <b>${defAlt?esc(defAlt):ABN[defK]} ${def}</b>${atk.defK&&atk.defN?` <small>(${esc(atk.defN)}: ${ABN[atk.ab]} contro ${ABN[defK]})</small>`:''}`:'Scegli il bersaglio per vedere la sua difesa.'}</p>${mapDistHtml()}
         <label>Totale del tiro (3d6 + caratteristica)<input id="aRoll" type="number" value="${esc(atk.roll)}"></label>
         <p class="rg-hit ${hit===true?'yes':hit===false?'no':''}">${hit===true?'Colpito!':hit===false?'Mancato':'&nbsp;'}</p>
         ${hit?`<label>Dado Marvel (1 = Fantastico)<input id="aMd" type="number" min="1" max="6" value="${esc(atk.md)}"></label>
@@ -3262,7 +3293,7 @@ function readEditor(){
   else { o.hero=v('eHero'); o.folder=v('eFolder').trim(); o.jpName=v('eJp'); o.jpReading=v('eJpR'); o.jpHero=v('eJpH'); o.birthday=v('eBirth'); o.height=v('eHeight'); o.likes=v('eLikes');
     (o.looks||[]).forEach((l,i)=>{ const el=document.getElementById('eLook'+i); if(el) l.label=el.value; });
     const dr=document.querySelector('input[name="eLookDef"]:checked'); if(dr) o.look=dr.value;
-    o.name=v('eName')||'Senza nome'; o.kind=v('eKind'); o.quirk=v('eQuirk'); o.color=v('eColor'); o.rank=Math.max(1,+v('eRank')||1); o.ab={}; ABK.forEach(k=>o.ab[k]=+v('eAb'+k)||0); o.hpMax=+v('eHp')||0; o.fcMax=+v('eFc')||0; o.dr=+v('eDr')||0; o.mb={M:+v('eMbM')||0}; o.desc=v('eDesc'); o.pub=v('ePub'); }
+    o.name=v('eName')||'Senza nome'; o.kind=v('eKind'); o.quirk=v('eQuirk'); o.color=v('eColor'); o.rank=Math.max(1,+v('eRank')||1); o.run=Math.max(0,+v('eRun')||0); o.ab={}; ABK.forEach(k=>o.ab[k]=+v('eAb'+k)||0); o.hpMax=+v('eHp')||0; o.fcMax=+v('eFc')||0; o.dr=+v('eDr')||0; o.mb={M:+v('eMbM')||0}; o.desc=v('eDesc'); o.pub=v('ePub'); }
 }
 document.addEventListener('input',e=>{
   const t=e.target; if(!t.closest('#viewRegia')) return;
@@ -3380,7 +3411,7 @@ document.addEventListener('click',async e=>{
     const order=pcs.map(k=>({key:k,init:null,fant:false})).concat(R.draftEn.map(e=>({key:'en:'+e.k,init:null,fant:false})));
     live.fight={round:1,turn:0,order,enemies:clone(R.draftEn),log:[]}; R.draftEn=[];
     if(live.mode!=='mappa') live.mode='fight'; logF('Inizia il fight!'); autoMusic('fight'); atk={from:'',to:'',ab:'M',roll:'',md:'',pool:'hp',dmg:''}; saveLive(); }
-  else if(a==='endfight'){ if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='Sì, termina'; return; } live.fight=null; if(live.mode!=='mappa') live.mode=live.sceneId?'scena':'nero'; autoMusic('scena'); saveLive(); }
+  else if(a==='endfight'){ if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='Sì, termina'; return; } live.fight=null; live.aim=null; if(live.mode!=='mappa') live.mode=live.sceneId?'scena':'nero'; autoMusic('scena'); saveLive(); }
   else if(a==='rollinit'){ live.fight.order.forEach(o=>{ if(o.key.startsWith('en:')&&o.init==null){ const p=part(o.key); const md=d6(); o.init=d6()+d6()+md+(+p.ab.V||0); o.fant=md===1; } }); saveLive(); }
   else if(a==='sortinit'){ const f=live.fight; f.order.sort((x,y)=>((y.init??-99)-(x.init??-99))||((y.fant?1:0)-(x.fant?1:0))); f.round=hasBonus()?0:1; f.turn=-1; advance(1); logF(hasBonus()?'Round bonus: agisce solo chi ha fatto Fantastico all\'iniziativa.':'Ordine di iniziativa pronto.'); const p=part(f.order[f.turn].key); atk={from:p?p.key:'',to:'',ab:'M',roll:'',md:'',pool:'hp',dmg:''}; saveLive(); }
   else if(a==='next'||a==='prev'){ const f=live.fight; if(!f.order.length) return; advance(a==='next'?1:-1); const p=part(f.order[f.turn].key); atk={from:p?p.key:'',to:'',ab:'M',roll:'',md:'',pool:'hp',dmg:'',pw:'',fx:true}; saveLive(); }
@@ -3396,8 +3427,9 @@ document.addEventListener('click',async e=>{
     logF(`${A.short} colpisce ${T.short} con ${mvName||ABN[atk.ab]}${fant?' (Fantastico!)':''}: ${dmg} ${atk.pool==='hp'?'danni':'alla Concentrazione'}${T2&&T2.hp<=0?' — '+T.short+' è a terra!':''}`);
     if(!fant&&mv&&atk.fx) live.burst={text:mvName.toUpperCase(),sub:A.name,img:A.img||'',color:A.color||'#e1262f',sfx:((R.tracks.find(t=>t.cat==='sfx'&&/colpo|hit|smash|impact/i.test(t.name))||{}).id)||'',at:Date.now()};
     if(fant) live.burst={text:'FANTASTICO!',sub:(mvName?mvName+' · ':'')+A.name+' → '+T.name,img:A.img||'',color:A.color||'#e1262f',sfx:((R.tracks.find(t=>t.cat==='sfx'&&/fant|colpo|hit|smash|impact/i.test(t.name))||{}).id)||'',at:Date.now(),kind:'fant'};
+    live.hit={from:A.key,to:T.key,txt:(fant?'FANTASTICO! ':'')+'−'+dmg+(atk.pool==='hp'?'':' conc.'),kind:fant?'fant':'hit',down:!!(T2&&T2.hp<=0),at:Date.now()};
     atk.roll=''; atk.md=''; atk.dmg=''; atk._auto=null; saveLive(); }
-  else if(a==='miss'){ const A=part(atk.from), T=part(atk.to); if(!A||!T) return; const mv2=atk.pw&&A.kind==='pg'?pgMoves(store.chars.find(c=>c.id===A.key.slice(3))).find(m=>m.en===atk.pw):null; logF(`${A.short} attacca ${T.short} con ${(mv2&&mv2.label)||ABN[atk.ab]}, ma manca.`); atk.roll=''; atk.md=''; saveLive(); }
+  else if(a==='miss'){ const A=part(atk.from), T=part(atk.to); if(!A||!T) return; const mv2=atk.pw&&A.kind==='pg'?pgMoves(store.chars.find(c=>c.id===A.key.slice(3))).find(m=>m.en===atk.pw):null; logF(`${A.short} attacca ${T.short} con ${(mv2&&mv2.label)||ABN[atk.ab]}, ma manca.`); atk.roll=''; atk.md=''; live.hit={from:A.key,to:T.key,txt:'MANCATO',kind:'miss',at:Date.now()}; saveLive(); }
 });
 
 /* =================== SCHERMO (TV) =================== */
@@ -3415,7 +3447,7 @@ function renderTV(){
   } else if(live.mode==='scena'){
     h=`<div class="tv-scene${(live.ov||[]).length?' has-ov':''}" style="${bg?`background-image:url('${bg}')`:''}"><div class="tv-cap"><h2>${esc(sc.title||'')}</h2>${sc.sub?`<p>${esc(sc.sub)}</p>`:''}</div></div>`;
   } else if(live.mode==='mappa'){
-    h=`<div class="tv-map"><div class="mp-board">${MAP_SHELL}</div><div class="mp-turn"></div></div>`;
+    h=`<div class="tv-map"><div class="mp-board">${MAP_SHELL}</div><div class="mp-turn"></div><ul class="mp-log"></ul></div>`;
   } else if(live.mode==='personaggio'&&live.show){
     h=live.show.t==='pg'?tvPg(store.chars.find(c=>c.id===live.show.id),live.show.look):tvPng(pngOf(live.show.id),live.show.look);
   } else if(live.mode==='fight'&&live.fight){
@@ -3719,10 +3751,25 @@ const MM=()=>window.mhaMusic&&window.mhaMusic.hasPin()?window.mhaMusic:null;
 async function loadLocalTracks(){
   idbTracks=await idbAll();
   if(MM()){ try{ const j=await MM().list(); cloudTracks=(j.tracks||[]).map(t=>Object.assign({},t,{cloud:true})); cloudErr=''; }catch(e){ cloudErr=e.message||'errore'; } } else cloudErr='nopin';
-  localTracks=[...cloudTracks,...idbTracks]; renderTrackPanel();
+  localTracks=[...cloudTracks,...idbTracks]; renderTrackPanel(); if(started) prefetchTracks();
 }
 setInterval(()=>{ if(cloudTracks.length) loadLocalTracks(); },6*3600*1000); // i link firmati durano 12 ore
-function trackUrl(t){ if(!t) return ''; if(t.cloud) return t.url||''; urls[t.id]=urls[t.id]||URL.createObjectURL(t.blob); return urls[t.id]; }
+/* Scaricare il file intero (e tenerlo in cache su questo PC) evita che lo streaming si interrompa e il brano "finisca" prima del tempo.
+   Così si vede anche se un file online è incompleto: dimensione diversa da quella caricata. */
+const BLOB={}, TINFO={}; let fetching=false;
+async function cloudBlob(t){
+  if(BLOB[t.id]) return BLOB[t.id]; if(!t.url) return '';
+  let b=null; const key='brani-cache/'+t.id; let c=null; try{ c=window.caches?await caches.open('d616-brani'):null; }catch(e){}
+  try{ if(c){ const r=await c.match(key); if(r) b=await r.blob(); if(b&&t.size&&b.size<t.size){ await c.delete(key); b=null; } }
+    if(!b){ const r=await fetch(t.url); if(!r.ok) throw new Error('http '+r.status); b=await r.blob(); if(c&&(!t.size||b.size>=t.size)){ try{ await c.put(key,new Response(b,{headers:{'Content-Type':b.type||t.type||'audio/mpeg'}})); }catch(e){} } }
+  }catch(e){ return ''; }
+  TINFO[t.id]=Object.assign(TINFO[t.id]||{},{got:b.size,bad:!!(t.size&&b.size<t.size*.98)});
+  BLOB[t.id]=URL.createObjectURL(b); probeDur(t); return BLOB[t.id];
+}
+function probeDur(t){ const u=trackUrl(t); if(!u||(TINFO[t.id]||{}).dur) return; const a=new Audio(); a.preload='metadata'; a.onloadedmetadata=()=>{ TINFO[t.id]=Object.assign(TINFO[t.id]||{},{dur:a.duration}); a.src=''; renderTrackPanel(); }; a.src=u; }
+async function prefetchTracks(){ if(fetching) return; fetching=true; try{ const L=localTracks.filter(t=>t.cloud&&!BLOB[t.id]); const cur=L.find(t=>t.id===live.music.track); if(cur) await cloudBlob(cur); for(const t of L) await cloudBlob(t); localTracks.filter(t=>!t.cloud).forEach(probeDur); } finally { fetching=false; renderTrackPanel(); } }
+const durTxt=t=>{ const i=TINFO[t.id]||{}; let s=''; if(i.dur&&isFinite(i.dur)) s=Math.floor(i.dur/60)+':'+String(Math.floor(i.dur%60)).padStart(2,'0'); if(i.bad) s+=(s?' · ':'')+'⚠ file incompleto: ricaricalo'; else if(t.cloud&&!BLOB[t.id]) s+=(s?' · ':'')+'scaricamento…'; return s; };
+function trackUrl(t){ if(!t) return ''; if(t.cloud) return BLOB[t.id]||t.url||''; urls[t.id]=urls[t.id]||URL.createObjectURL(t.blob); return urls[t.id]; }
 const fileFile=t=>new File([t.blob],(t.name||'brano')+'.'+(((t.blob.type||'').split('/')[1]||'mp3').replace('mpeg','mp3').replace('x-m4a','m4a').replace('mp4','m4a')),{type:t.blob.type||'audio/mpeg'});
 async function publishTracks(){
   const list=localTracks.map(t=>({id:t.id,name:t.name,cat:t.cat}));
@@ -3732,7 +3779,7 @@ async function publishTracks(){
 function renderTrackPanel(){
   const el=$('#tvTracks'); if(!el) return;
   const st=$('#tvCloudSt'); if(st) st.innerHTML=cloudErr==='nopin'?'<b>Non sei entrato come master su questo PC:</b> i brani nuovi restano solo qui. Entra con il PIN per vederli e caricarli online.':cloudErr?'Archivio online non raggiungibile ('+esc(cloudErr)+'): uso solo i brani di questo PC.':`☁ ${cloudTracks.length} brani online, disponibili su ogni PC in cui entri come master.${idbTracks.length?` · ${idbTracks.length} solo su questo PC <button class="btn sm" data-tup="1">Porta online</button>`:''}`;
-  el.innerHTML=localTracks.length?localTracks.map(t=>`<li><span>${t.cloud?'☁ ':'💾 '}${esc(t.name)}</span><select data-tcat="${esc(t.id)}" aria-label="Tipo di ${esc(t.name)}">${MOODS.map(([c,l])=>opt(c,l,t.cat)).join('')}${opt('sfx','Effetto',t.cat)}${opt('stacco','Stacco di scena',t.cat)}${opt('sigla','Sigla del riassunto',t.cat)}</select><button class="btn sm ghost" data-tdel="${esc(t.id)}">Togli</button></li>`).join(''):'<li class="hint">Nessun brano ancora.</li>';
+  el.innerHTML=localTracks.length?localTracks.map(t=>`<li><span>${t.cloud?'☁ ':'💾 '}${esc(t.name)} <small style="opacity:.7${(TINFO[t.id]||{}).bad?';color:#e1262f;opacity:1':''}">${esc(durTxt(t))}</small></span><select data-tcat="${esc(t.id)}" aria-label="Tipo di ${esc(t.name)}">${MOODS.map(([c,l])=>opt(c,l,t.cat)).join('')}${opt('sfx','Effetto',t.cat)}${opt('stacco','Stacco di scena',t.cat)}${opt('sigla','Sigla del riassunto',t.cat)}</select><button class="btn sm ghost" data-tdel="${esc(t.id)}">Togli</button></li>`).join(''):'<li class="hint">Nessun brano ancora.</li>';
 }
 /* Due lettori che si passano il brano in dissolvenza. Ogni dissolvenza annulla quella precedente sullo stesso lettore,
    così un brano appena ripreso non viene più fermato da una dissolvenza vecchia (era questo a troncare la musica). */
@@ -3751,7 +3798,7 @@ function autoNext(){ // fine brano senza "Ripeti": passa al successivo della ste
 }
 async function recover(a){ // link scaduto o rete persa: ricarico l'elenco e riprendo dallo stesso punto
   if(Date.now()-lastRecover<20000) return; lastRecover=Date.now(); const pos=a.currentTime||0, id=curTrack;
-  await loadLocalTracks(); if(curTrack!==id||PL[pi]!==a) return; const t=localTracks.find(x=>x.id===id); if(!t) return;
+  await loadLocalTracks(); if(curTrack!==id||PL[pi]!==a) return; const t=localTracks.find(x=>x.id===id); if(!t) return; if(t.cloud){ if(BLOB[t.id]){ URL.revokeObjectURL(BLOB[t.id]); delete BLOB[t.id]; } await cloudBlob(t); }
   a.src=trackUrl(t); a.addEventListener('loadedmetadata',()=>{ try{ a.currentTime=pos; }catch(e){} },{once:true}); a.play().catch(()=>{});
 }
 PL.forEach(a=>{ a.loop=true; a.preload='auto';
@@ -3771,7 +3818,7 @@ async function playMusic(){
   curTrack=want; advancing=false; if(!want) return;
   const t=localTracks.find(x=>x.id===want); if(!t){ toast('Il brano non è su questo dispositivo'); return; }
   pi=1-pi; const a=PL[pi]; const tok=(a._tok||0)+1; a._tok=tok; a._fid=(a._fid||0)+1; a._ok=false;
-  a.pause(); a.src=trackUrl(t); a.volume=0; a._to=0;
+  a.pause(); a.volume=0; a._to=0; if(t.cloud&&!BLOB[t.id]){ await cloudBlob(t); if(a._tok!==tok||PL[pi]!==a) return; } a.src=trackUrl(t);
   try{ await a.play(); if(a._tok!==tok||PL[pi]!==a){ return; } a._ok=true; fade(a,musVol(),1500); }
   catch(e){ if(a._tok!==tok) return; if(e&&e.name==='NotAllowedError') $('#tvStart').hidden=false; }
 }
@@ -3843,7 +3890,7 @@ const MAPDEF=()=>({bg:'',grid:true,cols:24,tokens:[],ping:null});
 function mapS(){ if(!live.map||typeof live.map!=='object') live.map=MAPDEF(); const m=live.map; if(!Array.isArray(m.tokens)) m.tokens=[]; if(!(+m.cols>=8)) m.cols=24; return m; }
 const mapRows=m=>Math.max(5,Math.round((+m.cols||24)*9/16));
 function mapBg(m){ const sc=R.scenes.find(s=>s.id===(m.bg||live.sceneId)); return sc?srcOf(sc.img):''; }
-const MAP_SHELL='<div class="mp-bg"></div><div class="mp-grid"></div><div class="mp-toks"></div><div class="mp-pings"></div>';
+const MAP_SHELL='<div class="mp-bg"></div><div class="mp-grid"></div><div class="mp-ranges"></div><div class="mp-toks"></div><svg class="mp-aim" viewBox="0 0 100 100" preserveAspectRatio="none"></svg><span class="mp-aimlbl" hidden></span><div class="mp-fx"></div><div class="mp-pings"></div>';
 function mapEnemyOf(t,claimed){
   const f=live.fight; if(!f||!t.ref.startsWith('png:')) return null; const pid=t.ref.slice(4); const E=f.enemies||[];
   let e=t.ek&&E.find(x=>x.k===t.ek&&x.png===pid);
@@ -3887,7 +3934,11 @@ function syncMap(el,tv){
   });
   box.querySelectorAll('.mp-tok').forEach(d=>{ if(!keep.has(d.dataset.tid)) d.remove(); });
   const p=m.ping; if(p&&p.at&&el._ping!==p.at){ el._ping=p.at; if(Date.now()-p.at<5000){ const s=document.createElement('i'); s.className='mp-ping'; s.style.left=(p.x*100)+'%'; s.style.top=(p.y*100)+'%'; el.querySelector('.mp-pings').appendChild(s); setTimeout(()=>s.remove(),2300); } }
-  if(tv){ const tb=el.parentNode&&el.parentNode.querySelector('.mp-turn'); if(tb){ const P=cur?part(cur):null; const th=P?`<span class="tv-round">${esc(roundLbl(f))}</span><div class="tv-turn" style="--pc:${esc(P.color)}">${P.img?`<img src="${esc(P.img)}" alt="">`:''}<div><span>Tocca a</span><b>${esc(P.short)}!</b></div></div>`:''; if(tb._h!==th){ tb._h=th; tb.innerHTML=th; } } }
+  syncMapFx(el,tv,cols,rows,id=>box.querySelector(`.mp-tok[data-tid="${id}"]`));
+  if(tv){ const tb=el.parentNode&&el.parentNode.querySelector('.mp-turn'); if(tb){ const P=cur?part(cur):null; const mv=el._mv;
+    const mvh=P&&mv?`<div class="mp-mv">Movimento <em>${mv.used}/${mv.run}</em> caselle${mv.modes.length?' · '+mv.modes.map(x=>esc(x[0])+' '+x[1]).join(' · '):''}</div>`:'';
+    const th=P?`<span class="tv-round">${esc(roundLbl(f))}</span><div class="tv-turn" style="--pc:${esc(P.color)}">${P.img?`<img src="${esc(P.img)}" alt="">`:''}<div><span>Tocca a</span><b>${esc(P.short)}!</b></div></div>${mvh}`:''; if(tb._h!==th){ tb._h=th; tb.innerHTML=th; } }
+    const lg=el.parentNode&&el.parentNode.querySelector('.mp-log'); if(lg){ const lh=f?(f.log||[]).slice(0,3).map(l=>`<li>${esc(l.t)}</li>`).join(''):''; if(lg._h!==lh){ lg._h=lh; lg.innerHTML=lh; } } }
 }
 function rgMapEl(){ if(!R.mapEl){ const d=document.createElement('div'); d.className='mp-board rg'; d.innerHTML=MAP_SHELL; R.mapEl=d; } return R.mapEl; }
 function mapFree(s,px,py){
@@ -3942,6 +3993,61 @@ document.addEventListener('click',e=>{
   else return;
   saveLive(); renderRegia();
 });
+/* ---------- movimento: calcolato dalla scheda (Corsa = 5 + Agilità/5, Big +1, Small −1, più i poteri di movimento) ---------- */
+function moveOf(ref){
+  if(!ref) return null;
+  if(ref.startsWith('pg:')){ const c=store.chars.find(x=>x.id===ref.slice(3)); if(!c) return null; if(c._locked) return {run:5,modes:[]};
+    const d=statsOf(c); return {run:d.run,modes:(d.moves||[]).map(m=>[m[0],parseInt(m[1],10)]).filter(m=>m[1]>0)}; }
+  const p=pngOf(ref.slice(4)); if(!p) return null;
+  const run=+p.run>0?+p.run:Math.max(1,5+Math.floor(Math.max(0,+((p.ab||{}).A)||0)/5)); return {run,modes:[]};
+}
+const mvBest=mv=>mv?Math.max(mv.run,...mv.modes.map(m=>m[1])):0;
+function turnKey(){ const f=live.fight; return f&&f.order&&f.order.length?f.round+':'+f.turn:''; }
+function ensureOrigins(){ const m=mapS(), tk=turnKey(); if(!tk) return; if(!m.org||m.org.tk!==tk){ const pos={}; m.tokens.forEach(t=>pos[t.id]=[+t.x,+t.y]); m.org={tk,pos}; } }
+function originOf(t){ const m=mapS(), tk=turnKey(); if(tk&&m.org&&m.org.tk===tk&&m.org.pos[t.id]) return m.org.pos[t.id]; return null; }
+/* chiave del combattente (pg:… / en:…) → pedina */
+function mapKeyTokens(){ const res=new Map(), claimed=new Set(); mapS().tokens.forEach(t=>{ if(t.ref.startsWith('pg:')) res.set(t.ref,t); else { const e=mapEnemyOf(t,claimed); if(e) res.set('en:'+e.k,t); } }); return res; }
+function tokDist(a,b){ const as=+a.s||1, bs=+b.s||1;
+  const gx=Math.max(0,+b.x-(+a.x+as),+a.x-(+b.x+bs)), gy=Math.max(0,+b.y-(+a.y+as),+a.y-(+b.y+bs)); return Math.max(gx,gy)+1; }
+function mapDistHtml(){
+  if(!live.fight||!atk.from||!atk.to) return ''; const K=mapKeyTokens(); const a=K.get(atk.from), b=K.get(atk.to); if(!a||!b) return '';
+  const d=tokDist(a,b); const far=atk.ab==='M'&&d>1;
+  return `<p class="rg-dist${far?' far':''}">Sul tavolo: ${d===1?'<b>a contatto</b>':`<b>${d} caselle</b> di distanza`}${far?' · per la Mischia deve essere a contatto (salvo poteri con portata)':''}</p>`;
+}
+function rangeBox(el,cls,t,n,org,cols,rows,show){
+  let r=el.querySelector('.'+cls); if(!show){ if(r) r.remove(); return; }
+  if(!r){ r=document.createElement('div'); r.className='mp-range '+cls; el.querySelector('.mp-ranges').appendChild(r); }
+  const s=+t.s||1, x0=Math.max(0,org[0]-n), y0=Math.max(0,org[1]-n), x1=Math.min(cols,org[0]+s+n), y1=Math.min(rows,org[1]+s+n);
+  r.style.left=(x0/cols*100)+'%'; r.style.top=(y0/rows*100)+'%'; r.style.width=((x1-x0)/cols*100)+'%'; r.style.height=((y1-y0)/rows*100)+'%';
+}
+/* aree di movimento, mirino e colpi: chiamata da syncMap */
+function syncMapFx(el,tv,cols,rows,keyEl){
+  const m=mapS(); const D=R.drag&&R.drag.board===el?R.drag:null; const f=live.fight; const K=mapKeyTokens();
+  let t=null, org=null;
+  if(D){ t=m.tokens.find(x=>x.id===D.id); org=t&&(originOf(t)||[D.sx,D.sy]); }
+  else if(f&&f.order&&f.order[f.turn]){ t=K.get(f.order[f.turn].key)||null; if(t&&tv&&t.hid) t=null; org=t&&(originOf(t)||[+t.x,+t.y]); }
+  const mv=t?moveOf(t.ref):null, best=mvBest(mv);
+  rangeBox(el,'run',t,mv?mv.run:0,org,cols,rows,!!mv);
+  rangeBox(el,'best',t,best,org,cols,rows,!!mv&&best>(mv?mv.run:0));
+  if(t&&mv){ const used=Math.max(Math.abs(+t.x-org[0]),Math.abs(+t.y-org[1])); el._mv={name:'',run:mv.run,modes:mv.modes,used}; } else el._mv=null;
+  // mirino: chi attacca → bersaglio
+  const svg=el.querySelector('.mp-aim'); const aim=live.aim; let line='';
+  const ctr=tk=>{ const s=+tk.s||1; return [(+tk.x+s/2)/cols*100,(+tk.y+s/2)/rows*100]; };
+  if(f&&aim&&aim.from&&aim.to){ const a=K.get(aim.from), b=K.get(aim.to); if(a&&b&&!(tv&&(a.hid||b.hid))){ const [x1,y1]=ctr(a), [x2,y2]=ctr(b); const d=tokDist(a,b);
+    line=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" vector-effect="non-scaling-stroke"/>`; el._aimLbl={x:(x1+x2)/2,y:(y1+y2)/2,t:d===1?'a contatto':d+' caselle'}; } else el._aimLbl=null; } else el._aimLbl=null;
+  if(svg._l!==line){ svg._l=line; svg.innerHTML=line; }
+  const lb=el.querySelector('.mp-aimlbl'); if(el._aimLbl){ lb.hidden=false; lb.style.left=el._aimLbl.x+'%'; lb.style.top=el._aimLbl.y+'%'; lb.textContent=el._aimLbl.t; } else lb.hidden=true;
+  // colpo appena risolto
+  const h=live.hit; if(h&&h.at&&el._hit!==h.at){ el._hit=h.at; if(Date.now()-h.at<6000){ const b=K.get(h.to), a=K.get(h.from); if(b&&!(tv&&b.hid)){
+    const [x,y]=ctr(b); const s=document.createElement('div'); s.className='mp-pop '+(h.kind||'hit'); s.style.left=x+'%'; s.style.top=y+'%'; s.innerHTML=`<b>${esc(h.txt||'')}</b>${h.down?'<span>A TERRA!</span>':''}`;
+    el.querySelector('.mp-fx').appendChild(s); setTimeout(()=>s.remove(),2600);
+    const td=keyEl(b.id); if(td&&h.kind!=='miss'){ td.classList.remove('hitme'); void td.offsetWidth; td.classList.add('hitme'); }
+    if(a&&!(tv&&a.hid)){ const [x1,y1]=ctr(a); const z=document.createElementNS('http://www.w3.org/2000/svg','svg'); z.setAttribute('viewBox','0 0 100 100'); z.setAttribute('preserveAspectRatio','none'); z.setAttribute('class','mp-shot '+(h.kind||'hit')); z.innerHTML=`<line x1="${x1}" y1="${y1}" x2="${x}" y2="${y}" vector-effect="non-scaling-stroke"/>`; el.querySelector('.mp-fx').appendChild(z); setTimeout(()=>z.remove(),900); } } } }
+}
+/* mirino in onda quando il master sceglie chi attacca e il bersaglio */
+document.addEventListener('change',e=>{ const t=e.target; if(!t||(t.id!=='aFrom'&&t.id!=='aTo')||!live.fight) return; live.aim={from:atk.from,to:atk.to}; saveLive(); });
+document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-rg]'); if(!b||!b.closest('#viewRegia')||!live.fight) return; if(/^(next|prev|sortinit)$/.test(b.dataset.rg)){ live.aim={from:atk.from,to:''}; saveLive(); } });
+
 /* trascinamento delle pedine (dito, penna o mouse) */
 const mapCanEdit=board=>board&&(board.classList.contains('rg')?!!R.owner||R.local:(!!R.owner||R.local)&&R.view==='schermo');
 let mapTap={at:0,x:0,y:0};
@@ -3952,7 +4058,7 @@ document.addEventListener('pointerdown',e=>{
   e.preventDefault(); const r=board.getBoundingClientRect();
   R.drag={id:t.id,el:tok,board,r,sx:+t.x,sy:+t.y,ox:e.clientX,oy:e.clientY,moved:false,nx:+t.x,ny:+t.y};
   try{ tok.setPointerCapture(e.pointerId); }catch(_){}
-  tok.classList.add('drag');
+  tok.classList.add('drag'); ensureOrigins(); const o=originOf(t); if(o){ R.drag.osx=o[0]; R.drag.osy=o[1]; } R.drag.mv=moveOf(t.ref); syncMap(board,!board.classList.contains('rg'));
 });
 document.addEventListener('pointermove',e=>{
   const D=R.drag; if(!D) return; const m=mapS(), cols=+m.cols, rows=mapRows(m); const t=m.tokens.find(x=>x.id===D.id); if(!t) return;
@@ -3961,10 +4067,11 @@ document.addEventListener('pointermove',e=>{
   const fx=Math.max(0,Math.min(cols-s,D.sx+dx/cw)), fy=Math.max(0,Math.min(rows-s,D.sy+dy/ch));
   D.nx=Math.round(fx); D.ny=Math.round(fy);
   D.el.style.left=(fx/cols*100)+'%'; D.el.style.top=(fy/rows*100)+'%';
-  D.el.dataset.dist=Math.max(Math.abs(D.nx-D.sx),Math.abs(D.ny-D.sy))+' caselle';
+  const ox=D.osx!=null?D.osx:D.sx, oy=D.osy!=null?D.osy:D.sy; const used=Math.max(Math.abs(D.nx-ox),Math.abs(D.ny-oy)); const run=D.mv?D.mv.run:0, best=mvBest(D.mv);
+  D.el.dataset.dist=run?`${used}/${run} caselle${used>run&&used<=best?' (potere)':used>best?' · oltre!':''}`:used+' caselle'; D.el.classList.toggle('over',!!run&&used>best);
 });
 function mapDrop(e,cancel){
-  const D=R.drag; if(!D) return; R.drag=null; D.el.classList.remove('drag'); delete D.el.dataset.dist;
+  const D=R.drag; if(!D) return; R.drag=null; D.el.classList.remove('drag','over'); delete D.el.dataset.dist;
   const m=mapS(); const t=m.tokens.find(x=>x.id===D.id);
   if(t&&D.moved&&!cancel){ t.x=D.nx; t.y=D.ny; const i=m.tokens.indexOf(t); m.tokens.splice(i,1); m.tokens.push(t); R.mapSel=t.id; saveLive(); }
   else if(t&&!D.moved&&D.board.classList.contains('rg')){ R.mapSel=R.mapSel===t.id?'':t.id; }
