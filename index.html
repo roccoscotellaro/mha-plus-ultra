@@ -1484,7 +1484,7 @@ body.tvmode #viewSchermo{position:fixed;inset:0;transform:scale(calc(1 - var(--t
 <div id="viewRegia" hidden>
   <div class="wrap rg-wrap">
     <div class="vnav-slot"></div>
-    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 21/12 · 22:32</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
+    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 21/12 · 22:33</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
     <div id="rgBody"></div>
   </div>
 </div>
@@ -4568,7 +4568,7 @@ async function boot(){
   if(u){ try{ R.owner=!!(await u.canEdit()); }catch(e){ R.owner=false; } } else R.owner=false;
   renderNav(); fromHash();
   if(!d) return;
-  d.doc('stato/live').onSnapshot(s=>{ if(s.metadata&&s.metadata.hasPendingWrites) return; const v=s.data(); if(v&&(v.updatedAt||0)>=live.updatedAt){ live=Object.assign(DEF_LIVE(),v); live.music=Object.assign(DEF_LIVE().music,v.music||{}); lsR(); refresh(); } },()=>{});
+  d.doc('stato/live').onSnapshot(s=>{ if(s.metadata&&s.metadata.hasPendingWrites) return; const v=s.data(); if(v&&(!R._liveSync||(v.updatedAt||0)>=live.updatedAt)){ R._liveSync=true; live=Object.assign(DEF_LIVE(),v); live.music=Object.assign(DEF_LIVE().music,v.music||{}); lsR(); refresh(); } },()=>{});
   d.doc('stato/brani').onSnapshot(s=>{ const v=s.data(); if(v&&Array.isArray(v.tracks)){ R.tracks=v.tracks; refresh(); } },()=>{});
   d.collection('scene').onSnapshot(s=>{ R.scenes=s.docs.map(x=>Object.assign({id:x.id},x.data())).sort((x,y)=>(x.order||0)-(y.order||0)); lsR(); refresh(); },()=>{});
   d.collection('episodi').onSnapshot(s=>{ R.eps=s.docs.map(x=>Object.assign({id:x.id},x.data())).sort((x,y)=>(+x.num||0)-(+y.num||0)); lsR(); refresh(); },()=>{});
