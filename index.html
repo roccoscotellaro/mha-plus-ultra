@@ -1483,7 +1483,7 @@ body.tvmode #viewSchermo{position:fixed;inset:0;transform:scale(calc(1 - var(--t
 <div id="viewRegia" hidden>
   <div class="wrap rg-wrap">
     <div class="vnav-slot"></div>
-    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 21/12 · 21:57</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
+    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 21/12 · 22:04</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
     <div id="rgBody"></div>
   </div>
 </div>
@@ -3354,7 +3354,9 @@ function fightHtml(){
           <span class="rg-hp"><span class="${p.hp<=0?'z':''}">${p.hp}/${p.hpMax}</span><small>Conc ${p.fc}/${p.fcMax}</small></span>
           <span class="rg-q"><button class="btn sm" data-rg="hp" data-k="${esc(o.key)}" data-d="-1" aria-label="Togli Salute a ${esc(p.name)}">−</button><button class="btn sm" data-rg="hp" data-k="${esc(o.key)}" data-d="1" aria-label="Aggiungi Salute a ${esc(p.name)}">+</button></span>
           <span class="rg-cd">${CONDL.map(c=>`<button class="cchip" aria-pressed="${p.conds.includes(c)}" data-rg="cond" data-k="${esc(o.key)}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</span>
-        </li>`).join('')}</ol>
+        </li>`).join('')}</ol>${(()=>{ const inF=new Set(f.order.map(o=>o.key)); const pgs=store.chars.filter(c=>!inF.has('pg:'+c.id)); const foes=R.pngs.filter(p=>p.hpMax>0);
+          if(!pgs.length&&!foes.length) return '';
+          return `<div class="rg-row rg-addmid"><select id="fMid" aria-label="Personaggio da aggiungere al fight">${pgs.length?`<optgroup label="PG">${pgs.map(c=>opt('pg:'+c.id,c.name||c.hero||'PG','')).join('')}</optgroup>`:''}${[...new Set(foes.map(folderOf))].sort().map(fd=>`<optgroup label="${esc(fd)}">${foes.filter(p=>folderOf(p)===fd).map(p=>opt('png:'+p.id,p.name,'')).join('')}</optgroup>`).join('')}</select><label>Quanti <input id="fMidQty" type="number" min="1" max="12" value="1"></label><button class="btn sm" data-rg="addmid">Aggiungi al fight</button><button class="btn sm ghost" data-rg="resort" title="Rimette tutti in ordine di iniziativa senza ricominciare il round">Riordina senza ricominciare</button></div>`; })()}
         <label class="rg-amt">Quantità per − e + <input type="number" id="rgAmt" min="1" value="${R.amt||5}"></label>
       </div>
       <div class="rg-atk">
@@ -3520,6 +3522,13 @@ document.addEventListener('click',async e=>{
     const same=R.draftEn.filter(x=>x.png===p.id).length;
     for(let i=0;i<n;i++) R.draftEn.push({k:rid()+i,png:p.id,name:p.name+(n>1||same?' '+(same+i+1):''),hp:p.hpMax,hpMax:p.hpMax,fc:p.fcMax||0,fcMax:p.fcMax||0,conds:[]});
     renderRegia(); }
+  else if(a==='resort'){ const f=live.fight; if(!f) return; const curKey=(f.order[f.turn]||{}).key; f.order.sort((x,y)=>((y.init??-99)-(x.init??-99))||((y.fant?1:0)-(x.fant?1:0))); const i=f.order.findIndex(o=>o.key===curKey); if(i>=0) f.turn=i; logF('Ordine di iniziativa aggiornato.'); saveLive(); renderRegia(); }
+  else if(a==='addmid'){ const f=live.fight; if(!f) return; const v=(document.getElementById('fMid')||{}).value||''; const n=Math.max(1,Math.min(12,+(document.getElementById('fMidQty')||{}).value||1));
+    const added=[];
+    if(v.startsWith('pg:')){ if(!f.order.some(o=>o.key===v)){ f.order.push({key:v,init:null,fant:false}); const c=store.chars.find(x=>'pg:'+x.id===v); added.push((c&&(c.name||c.hero))||'PG'); } }
+    else if(v.startsWith('png:')){ const p=pngOf(v.slice(4)); if(!p) return; f.enemies=f.enemies||[]; const same=f.enemies.filter(x=>x.png===p.id).length;
+      for(let i=0;i<n;i++){ const e={k:rid()+i,png:p.id,name:p.name+(n>1||same?' '+(same+i+1):''),hp:p.hpMax,hpMax:p.hpMax,fc:p.fcMax||0,fcMax:p.fcMax||0,conds:[]}; f.enemies.push(e); f.order.push({key:'en:'+e.k,init:null,fant:false}); added.push(e.name); } }
+    if(added.length){ logF('Entra nel fight: '+added.join(', ')+'.'); saveLive(); toast('Aggiunto: inserisci l\'iniziativa e premi Ordina, oppure agirà per ultimo'); } renderRegia(); }
   else if(a==='rmdraft'){ R.draftEn.splice(+b.dataset.i,1); renderRegia(); }
   else if(a==='startfight'){
     const pcs=$$('[data-fpg]').filter(x=>x.checked).map(x=>'pg:'+x.dataset.fpg);
