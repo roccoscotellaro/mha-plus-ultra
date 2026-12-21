@@ -1101,6 +1101,11 @@ body.tvmode #viewSchermo{position:fixed;inset:0;transform:scale(calc(1 - var(--t
 .tv-map .mp-turn .tv-turn b{font-size:3.6vw}
 
 .mp-fog{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.mp-walls{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.mp-walls line{stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round}
+.mp-walls .wl{stroke:#ff7a45}.mp-walls .dr{stroke:#ffe100;stroke-dasharray:6 4}.mp-walls .dr.op{stroke:#4ade80}.mp-walls .draft{opacity:.75}
+.mp-door{fill:#ffe100;stroke:#000;stroke-width:1.5;vector-effect:non-scaling-stroke;pointer-events:auto;cursor:pointer}.mp-door.op{fill:#4ade80}
+.mp-walls.edit .mp-door{pointer-events:none}
 .mp-slot.brushing .mp-board{cursor:crosshair}
 .mp-ranges,.mp-fx{position:absolute;inset:0;pointer-events:none}
 .mp-range{position:absolute;transition:all .35s ease}
@@ -1443,7 +1448,7 @@ body.tvmode #viewSchermo{position:fixed;inset:0;transform:scale(calc(1 - var(--t
 <div id="viewRegia" hidden>
   <div class="wrap rg-wrap">
     <div class="vnav-slot"></div>
-    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 21/12 · 09:34</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
+    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 21/12 · 09:41</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
     <div id="rgBody"></div>
   </div>
 </div>
@@ -4115,30 +4120,76 @@ function tokInfo(t,claimed){
   const nm=e?e.name:(p.hero||String(p.name||'PNG').replace(/\s*\(.*?\)\s*/g,' ').trim());
   return {name:String(nm).split(/\s+/)[0],w:{color:p.color||'#5b6478',src:th?th.src:'',crop:th?th.crop:null},hp:e?e.hp:null,hpMax:e?e.hpMax:null,key:e?'en:'+e.k:'',pg:false,foe:p.kind==='nemico'};
 }
-/* ---------- nebbia di esplorazione: le caselle si scoprono dove passano i PG; il master può scoprire o coprire a mano ---------- */
-function fogS(m){ m=m||mapS(); const n=(+m.cols)*mapRows(m); if(!m.fog||typeof m.fog!=='object') m.fog={on:false,r:4,v:''}; const f=m.fog; if(typeof f.v!=='string'||f.v.length!==n) f.v='0'.repeat(n); if(!(+f.r>=1)) f.r=4; return f; }
+/* ---------- nebbia di esplorazione in stile VTT: muri e porte bloccano la vista, il già esplorato resta in penombra ---------- */
+const FOG_SUB=2;
+function fogS(m){ m=m||mapS(); const n=(+m.cols*FOG_SUB)*(mapRows(m)*FOG_SUB); if(!m.fog||typeof m.fog!=='object') m.fog={on:false,r:12,v:''}; const f=m.fog; if(typeof f.v!=='string'||f.v.length!==n) f.v='0'.repeat(n); if(!(+f.r>=1)) f.r=12; return f; }
 function fogOn(m){ m=m||mapS(); return !!(m.fog&&m.fog.on); }
-function fogSeen(m,t){ const f=fogS(m), cols=+m.cols, s=+t.s||1; for(let y=+t.y;y<+t.y+s;y++) for(let x=+t.x;x<+t.x+s;x++) if(f.v[y*cols+x]==='1') return true; return false; }
+/* muri della mappa in uso: [x1,y1,x2,y2,tipo] in caselle; tipo 0 muro, 1 porta chiusa, 2 porta aperta */
+function wallsOf(m){ m=m||mapS(); const k=m.bg||live.sceneId||'_'; if(!m.walls||typeof m.walls!=='object'||Array.isArray(m.walls)) m.walls={}; if(!Array.isArray(m.walls[k])) m.walls[k]=[]; return m.walls[k]; }
+function visSegs(m,cols,rows){ const S=wallsOf(m).filter(w=>(+w[4]||0)!==2).map(w=>[+w[0],+w[1],+w[2],+w[3]]); S.push([0,0,cols,0],[cols,0,cols,rows],[cols,rows,0,rows],[0,rows,0,0]); return S; }
+function rayHit(px,py,dx,dy,S){
+  let best=Infinity;
+  for(const s of S){ const sx=s[0], sy=s[1], ex=s[2]-s[0], ey=s[3]-s[1]; const den=dx*ey-dy*ex; if(Math.abs(den)<1e-12) continue;
+    const t=((sx-px)*ey-(sy-py)*ex)/den, u=((sx-px)*dy-(sy-py)*dx)/den; if(t>1e-9&&u>=-1e-9&&u<=1+1e-9&&t<best) best=t; }
+  return best;
+}
+function visPoly(px,py,S){
+  const ang=[]; for(const s of S){ for(const [x,y] of [[s[0],s[1]],[s[2],s[3]]]){ const a=Math.atan2(y-py,x-px); ang.push(a-1e-4,a,a+1e-4); } }
+  const P=[]; for(const a of ang){ const dx=Math.cos(a), dy=Math.sin(a); const t=rayHit(px,py,dx,dy,S); if(t<Infinity) P.push([a,px+dx*t,py+dy*t]); }
+  P.sort((p,q)=>p[0]-q[0]); return P.map(p=>[p[1],p[2]]);
+}
+function inPoly(P,x,y){ let c=false; for(let i=0,j=P.length-1;i<P.length;j=i++){ const a=P[i], b=P[j]; if(((a[1]>y)!==(b[1]>y))&&(x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])) c=!c; } return c; }
+/* chi vede: le pedine dei PG (non nascoste) */
+function visionOf(m){
+  const cols=+m.cols, rows=mapRows(m), W=wallsOf(m);
+  const key=cols+'|'+rows+'|'+JSON.stringify(W)+'|'+m.tokens.filter(t=>t.ref.startsWith('pg:')).map(t=>t.x+','+t.y+','+(t.s||1)).join(';');
+  if(R._vis&&R._vis.key===key) return R._vis.list;
+  const S=visSegs(m,cols,rows);
+  const list=m.tokens.filter(t=>t.ref.startsWith('pg:')).map(t=>{ const s=+t.s||1, x=+t.x+s/2, y=+t.y+s/2; return {x,y,poly:visPoly(x,y,S)}; });
+  R._vis={key,list}; return list;
+}
+function seesPoint(m,x,y){ const r=+fogS(m).r; return visionOf(m).some(v=>Math.hypot(x-v.x,y-v.y)<=r&&inPoly(v.poly,x,y)); }
+function tokSeen(m,t){ const s=+t.s||1; const pts=[[+t.x+s/2,+t.y+s/2],[+t.x+.15,+t.y+.15],[+t.x+s-.15,+t.y+.15],[+t.x+.15,+t.y+s-.15],[+t.x+s-.15,+t.y+s-.15]]; return pts.some(p=>seesPoint(m,p[0],p[1])); }
+/* il visto diventa esplorato (memoria condivisa, salvata con lo stato) */
 function fogReveal(m){
-  m=m||mapS(); if(!fogOn(m)) return false; const f=fogS(m), cols=+m.cols, rows=mapRows(m), r=+f.r; const a=f.v.split(''); let ch=false;
-  const hw=cols/2, hh=rows/2;
-  m.tokens.forEach(t=>{ if(!t.ref.startsWith('pg:')) return; const s=+t.s||1, cx=+t.x+s/2, cy=+t.y+s/2;
-    let X0=0,X1=cols,Y0=0,Y1=rows; if(f.quad){ const qx=cx<hw?0:1, qy=cy<hh?0:1; X0=Math.round(qx*hw); X1=Math.round((qx+1)*hw); Y0=Math.round(qy*hh); Y1=Math.round((qy+1)*hh); }
-    for(let y=Math.max(Y0,Math.floor(cy-r-1));y<Math.min(Y1,Math.ceil(cy+r+1));y++) for(let x=Math.max(X0,Math.floor(cx-r-1));x<Math.min(X1,Math.ceil(cx+r+1));x++){
-      if(Math.hypot(x+.5-cx,y+.5-cy)<=r+.5&&a[y*cols+x]!=='1'){ a[y*cols+x]='1'; ch=true; } } });
+  m=m||mapS(); if(!fogOn(m)) return false; const f=fogS(m), cols=+m.cols, rows=mapRows(m), C=cols*FOG_SUB, r=+f.r; const V=visionOf(m); if(!V.length) return false;
+  const a=f.v.split(''); let ch=false;
+  for(const v of V){ const x0=Math.max(0,Math.floor((v.x-r)*FOG_SUB)), x1=Math.min(C,Math.ceil((v.x+r)*FOG_SUB)), y0=Math.max(0,Math.floor((v.y-r)*FOG_SUB)), y1=Math.min(rows*FOG_SUB,Math.ceil((v.y+r)*FOG_SUB));
+    for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++){ const i=y*C+x; if(a[i]==='1') continue; const px=(x+.5)/FOG_SUB, py=(y+.5)/FOG_SUB; if(Math.hypot(px-v.x,py-v.y)<=r&&inPoly(v.poly,px,py)){ a[i]='1'; ch=true; } } }
   if(ch) f.v=a.join(''); return ch;
 }
 function syncFog(el,tv,cols,rows){
   const m=mapS(); let cv=el.querySelector('.mp-fog');
-  if(!fogOn(m)){ if(cv) cv.hidden=true; return; }
+  if(!fogOn(m)){ if(cv) cv.hidden=true; syncWalls(el,tv,cols,rows); return; }
   if(!cv){ cv=document.createElement('canvas'); cv.className='mp-fog'; el.insertBefore(cv,el.querySelector('.mp-ranges')); }
-  cv.hidden=false; const f=fogS(m); const key=f.v+'|'+cols+'x'+rows+'|'+(tv?1:0); if(cv._k===key) return; cv._k=key;
-  const S=16; cv.width=cols*S; cv.height=rows*S; const g=cv.getContext('2d');
-  g.globalCompositeOperation='source-over'; g.filter='none'; g.clearRect(0,0,cv.width,cv.height);
-  g.fillStyle=tv?'#05070d':'rgba(5,7,13,.62)'; g.fillRect(0,0,cv.width,cv.height);
-  g.globalCompositeOperation='destination-out'; g.filter='blur(6px)'; g.fillStyle='#000';
-  for(let y=0;y<rows;y++) for(let x=0;x<cols;x++) if(f.v[y*cols+x]==='1') g.fillRect(x*S-3,y*S-3,S+6,S+6);
-  g.filter='none'; g.globalCompositeOperation='source-over';
+  cv.hidden=false; const f=fogS(m), V=visionOf(m);
+  const key=f.v+'|'+f.r+'|'+cols+'x'+rows+'|'+(tv?1:0)+'|'+(R._vis&&R._vis.key);
+  if(cv._k!==key){ cv._k=key;
+    const S=24, C=cols*FOG_SUB; cv.width=cols*S; cv.height=rows*S; const g=cv.getContext('2d'), q=S/FOG_SUB;
+    g.globalCompositeOperation='source-over'; g.filter='none'; g.globalAlpha=1; g.clearRect(0,0,cv.width,cv.height);
+    g.fillStyle=tv?'#04060b':'rgba(4,6,11,.72)'; g.fillRect(0,0,cv.width,cv.height);
+    // già esplorato: penombra
+    g.globalCompositeOperation='destination-out'; g.filter='blur(4px)'; g.globalAlpha=tv?.5:.45; g.fillStyle='#000';
+    for(let y=0;y<rows*FOG_SUB;y++){ let x=0; while(x<C){ if(f.v[y*C+x]==='1'){ let e=x; while(e<C&&f.v[y*C+e]==='1') e++; g.fillRect(x*q-1,y*q-1,(e-x)*q+2,q+2); x=e; } else x++; } }
+    // visto adesso: pieno
+    g.globalAlpha=1; g.filter='blur(2px)';
+    for(const v of V){ if(v.poly.length<3) continue; g.save(); g.beginPath(); g.arc(v.x*S,v.y*S,(+f.r)*S,0,Math.PI*2); g.clip();
+      g.beginPath(); v.poly.forEach((p,i)=>i?g.lineTo(p[0]*S,p[1]*S):g.moveTo(p[0]*S,p[1]*S)); g.closePath(); g.fill(); g.restore(); }
+    g.filter='none'; g.globalCompositeOperation='source-over';
+  }
+  syncWalls(el,tv,cols,rows);
+}
+/* muri e porte disegnati sopra la mappa, solo in Regia */
+function syncWalls(el,tv,cols,rows){
+  let sv=el.querySelector('.mp-walls'); const m=mapS(); const show=!tv&&(fogOn(m)||!!R.wallTool);
+  if(!show){ if(sv) sv.remove(); return; }
+  if(!sv){ sv=document.createElementNS('http://www.w3.org/2000/svg','svg'); sv.setAttribute('class','mp-walls'); sv.setAttribute('preserveAspectRatio','none'); el.insertBefore(sv,el.querySelector('.mp-toks')); }
+  sv.setAttribute('viewBox',`0 0 ${cols} ${rows}`); const W=wallsOf(m);
+  const h=W.map((w,i)=>{ const t=+w[4]||0; const ln=`<line x1="${w[0]}" y1="${w[1]}" x2="${w[2]}" y2="${w[3]}" class="${t?(t===2?'dr op':'dr'):'wl'}"/>`;
+    return t?ln+`<circle cx="${(+w[0]+ +w[2])/2}" cy="${(+w[1]+ +w[3])/2}" r=".32" class="mp-door${t===2?' op':''}" data-wi="${i}"/>`:ln; }).join('')
+    +(R.wallDraft?`<line x1="${R.wallDraft[0]}" y1="${R.wallDraft[1]}" x2="${R.wallDraft[2]}" y2="${R.wallDraft[3]}" class="${R.wallTool==='door'?'dr':'wl'} draft"/>`:'');
+  if(sv._h!==h){ sv._h=h; sv.innerHTML=h; }
+  sv.classList.toggle('edit',!!R.wallTool);
 }
 function syncMap(el,tv){
   if(!el) return; const m=mapS(); const cols=+m.cols, rows=mapRows(m);
@@ -4148,7 +4199,7 @@ function syncMap(el,tv){
   const box=el.querySelector('.mp-toks'); const f=live.fight; const cur=f&&f.order&&f.order[f.turn]?f.order[f.turn].key:'';
   const claimed=new Set(), keep=new Set();
   m.tokens.forEach((t,i)=>{
-    if(tv&&t.hid) return; if(tv&&fogOn(m)&&!t.ref.startsWith('pg:')&&!fogSeen(m,t)) return; const inf=tokInfo(t,claimed); if(!inf) return; keep.add(t.id);
+    if(tv&&t.hid) return; if(tv&&fogOn(m)&&!t.ref.startsWith('pg:')&&!tokSeen(m,t)) return; const inf=tokInfo(t,claimed); if(!inf) return; keep.add(t.id);
     let d=box.querySelector(`.mp-tok[data-tid="${t.id}"]`);
     if(!d){ d=document.createElement('div'); d.className='mp-tok pop'; d.dataset.tid=t.id; box.appendChild(d); setTimeout(()=>d.classList.remove('pop'),600); }
     const s=Math.max(1,Math.min(4,+t.s||1)), x=Math.max(0,Math.min(cols-s,+t.x||0)), y=Math.max(0,Math.min(rows-s,+t.y||0));
@@ -4198,11 +4249,12 @@ function mapSectionHtml(){
     <div class="rg-row" style="align-items:center"><label class="rg-vol">Sfondo <select id="mpBg" aria-label="Sfondo del tavolo">${opt('','— la scena in onda —',m.bg||'')}${R.scenes.map(s=>opt(s.id,s.title||'Scena',m.bg||'')).join('')}</select></label>
       <label class="rg-chk"><input type="checkbox" id="mpGrid"${m.grid?' checked':''}> Griglia</label>
       <span class="hint" style="margin:0">Caselle in larghezza</span><button class="btn sm" data-rg="mpcols" data-d="-2" aria-label="Caselle più grandi">−</button><b>${m.cols}</b><button class="btn sm" data-rg="mpcols" data-d="2" aria-label="Caselle più piccole">+</button></div>
-    ${(()=>{ const fg=fogS(m); return `<div class="rg-row mp-fogbar" style="align-items:center"><label class="rg-chk"><input type="checkbox" id="mpFog"${fg.on?' checked':''}> Nebbia di esplorazione</label>${fg.on?`<label class="rg-vol">Vista dei PG <select id="mpFogR" aria-label="Raggio di vista dei PG">${[2,3,4,5,6,8].map(n=>opt(String(n),n+' caselle',String(fg.r))).join('')}</select></label><label class="rg-chk" title="La mappa ha 4 piani affiancati: la vista non passa da un piano all'altro"><input type="checkbox" id="mpFogQ"${fg.quad?' checked':''}> 4 piani separati</label>
+    ${(()=>{ const fg=fogS(m), nW=wallsOf(m).length, tool=(k,l)=>`<button class="btn sm${R.wallTool===k?' primary':''}" data-rg="mpwall" data-v="${k}">${l}</button>`; return `<div class="rg-row mp-fogbar" style="align-items:center"><label class="rg-chk"><input type="checkbox" id="mpFog"${fg.on?' checked':''}> Nebbia di esplorazione</label>${fg.on?`<label class="rg-vol">Vista dei PG <select id="mpFogR" aria-label="Raggio di vista dei PG">${[[4,'4 caselle'],[6,'6 caselle'],[8,'8 caselle'],[12,'12 caselle'],[40,'Senza limite']].map(([n,l])=>opt(String(n),l,String(fg.r))).join('')}</select></label>
       <button class="btn sm${R.fogBrush==='show'?' primary':''}" data-rg="mpfogb" data-v="show">Pennello: scopri</button><button class="btn sm${R.fogBrush==='hide'?' primary':''}" data-rg="mpfogb" data-v="hide">Pennello: copri</button>
-      <button class="btn sm ghost" data-rg="mpfogall" data-v="1">Scopri tutto</button><button class="btn sm ghost" data-rg="mpfogall" data-v="0">Copri tutto</button>`:''}</div>`; })()}
-    <div id="rgMapSlot" class="mp-slot${R.fogBrush&&fogOn(m)?' brushing':''}"></div>
-    <p class="hint" style="margin:6px 0 0">${fogOn(m)?'Nebbia attiva: la mappa si scopre da sola intorno ai PG e resta scoperta. Sulla TV i nemici nella nebbia non si vedono. Con un pennello attivo, trascina il dito sulla mappa per scoprire o coprire zone. ':''}Trascina le pedine: sulla TV scorrono fino alla nuova casella. Tocca una pedina per le opzioni. Doppio tocco su un punto vuoto: un segnale lampeggia sulla TV.</p>
+      <button class="btn sm ghost" data-rg="mpfogall" data-v="1">Scopri tutto</button><button class="btn sm ghost" data-rg="mpfogall" data-v="0">Copri tutto</button>`:''}</div>
+    <div class="rg-row mp-fogbar" style="align-items:center"><span class="hint" style="margin:0">Muri e porte (${nW})</span>${tool('wall','Disegna muri')}${tool('door','Disegna porte')}${tool('erase','Gomma')}${nW?`<button class="btn sm ghost" data-rg="mpwallclr">Cancella tutti</button>`:''}</div>`; })()}
+    <div id="rgMapSlot" class="mp-slot${(R.fogBrush&&fogOn(m))||R.wallTool?' brushing':''}"></div>
+    <p class="hint" style="margin:6px 0 0">${fogOn(m)?'Nebbia attiva: i PG vedono quello che i muri non coprono; dove sono già passati resta in penombra. Sulla TV i nemici si vedono solo se un PG li ha in vista. Tocca il pallino di una porta per aprirla o chiuderla. ':''}${R.wallTool?'Disegna trascinando da un punto all\'altro: i muri si agganciano a metà casella. Con la gomma tocchi un muro per toglierlo. Ripremi lo strumento per uscire. ':''}Trascina le pedine: sulla TV scorrono fino alla nuova casella. Tocca una pedina per le opzioni. Doppio tocco su un punto vuoto: un segnale lampeggia sulla TV.</p>
     ${si?`<div class="rg-row mp-selbar" style="align-items:center"><b>${esc(si.name)}</b><span class="hint" style="margin:0">Grandezza</span>${[1,2,3,4].map(n=>`<button class="btn sm${(+sel.s||1)===n?' primary':''}" data-rg="mpsize" data-v="${n}">${n}×${n}</button>`).join('')}
       <button class="btn sm" data-rg="mphide">${sel.hid?'Mostra ai giocatori':'Nascondi ai giocatori'}</button><button class="btn sm ghost" data-rg="mpdel">Togli dal tavolo</button><button class="btn sm ghost" data-rg="mpdesel">Chiudi</button></div>`:''}
     <div class="rg-sub">Aggiungi pedine</div>
@@ -4215,7 +4267,6 @@ document.addEventListener('change',e=>{ const t=e.target; if(!t.closest||!t.clos
   if(t.id==='mpBg'){ mapS().bg=t.value; saveLive(); }
   else if(t.id==='mpFog'){ const f=fogS(); f.on=t.checked; if(!f.on) R.fogBrush=''; fogReveal(); saveLive(); renderRegia(); }
   else if(t.id==='mpFogR'){ fogS().r=+t.value||4; fogReveal(); saveLive(); }
-  else if(t.id==='mpFogQ'){ fogS().quad=t.checked; saveLive(); }
   else if(t.id==='mpGrid'){ mapS().grid=t.checked; saveLive(); } });
 document.addEventListener('click',e=>{
   const b=e.target.closest&&e.target.closest('[data-rg]'); if(!b||!b.closest('#rgMap')) return;
@@ -4225,7 +4276,9 @@ document.addEventListener('click',e=>{
   else if(a==='mpallpg'){ store.chars.forEach(c=>{ if(!m.tokens.some(t=>t.ref==='pg:'+c.id)) mapAdd('pg:'+c.id); }); }
   else if(a==='mpaddpng'){ const id=($('#mpPng')||{}).value; if(!id) return; const p=pngOf(id); R.mapSel=mapAdd('png:'+id,{s:/gigante|robot-0|zero/i.test((p&&(p.name+' '+p.id))||'')?3:1}).id; }
   else if(a==='mpaddfoes'){ (live.fight.enemies||[]).forEach(en=>{ if(!m.tokens.some(t=>t.ek===en.k)) mapAdd('png:'+en.png,{ek:en.k}); }); }
-  else if(a==='mpfogb'){ R.fogBrush=R.fogBrush===b.dataset.v?'':b.dataset.v; renderRegia(); return; }
+  else if(a==='mpwall'){ R.wallTool=R.wallTool===b.dataset.v?'':b.dataset.v; R.fogBrush=''; renderRegia(); return; }
+  else if(a==='mpwallclr'){ if(!confirm('Cancello tutti i muri e le porte di questa mappa?')) return; wallsOf(m).length=0; R._vis=null; }
+  else if(a==='mpfogb'){ R.fogBrush=R.fogBrush===b.dataset.v?'':b.dataset.v; R.wallTool=''; renderRegia(); return; }
   else if(a==='mpfogall'){ const f=fogS(m); f.v=(b.dataset.v==='1'?'1':'0').repeat(f.v.length); if(b.dataset.v!=='1') fogReveal(m); }
   else if(a==='mpclear'){ if(!confirm('Tolgo tutte le pedine dal tavolo?')) return; m.tokens=[]; R.mapSel=''; }
   else if(a==='mpsize'&&sel){ const s=+b.dataset.v||1; sel.s=s; sel.x=Math.min(+sel.x,m.cols-s); sel.y=Math.min(+sel.y,mapRows(m)-s); }
@@ -4290,18 +4343,32 @@ function syncMapFx(el,tv,cols,rows,keyEl){
 document.addEventListener('change',e=>{ const t=e.target; if(!t||(t.id!=='aFrom'&&t.id!=='aTo')||!live.fight) return; live.aim={from:atk.from,to:atk.to}; saveLive(); });
 document.addEventListener('click',e=>{ const b=e.target.closest&&e.target.closest('[data-rg]'); if(!b||!b.closest('#viewRegia')||!live.fight) return; if(/^(next|prev|sortinit)$/.test(b.dataset.rg)){ live.aim={from:atk.from,to:''}; saveLive(); } });
 
-/* pennello della nebbia (solo in Regia) */
-function fogPaint(e){ const P=R.fogPaint; if(!P) return; const m=mapS(), cols=+m.cols, rows=mapRows(m), r=P.board.getBoundingClientRect();
-  const x=Math.floor((e.clientX-r.left)/r.width*cols), y=Math.floor((e.clientY-r.top)/r.height*rows); if(x<0||y<0||x>=cols||y>=rows) return;
-  const f=fogS(m), a=f.v.split(''), val=P.mode==='show'?'1':'0'; let ch=false;
-  for(let yy=Math.max(0,y-1);yy<=Math.min(rows-1,y+1);yy++) for(let xx=Math.max(0,x-1);xx<=Math.min(cols-1,x+1);xx++){ if(a[yy*cols+xx]!==val){ a[yy*cols+xx]=val; ch=true; } }
+/* strumenti della Regia sul tavolo: pennello della nebbia, muri, porte, gomma; un clic su una porta la apre o la chiude */
+function boardPt(board,e,snap){ const m=mapS(), cols=+m.cols, rows=mapRows(m), r=board.getBoundingClientRect(); let x=(e.clientX-r.left)/r.width*cols, y=(e.clientY-r.top)/r.height*rows; if(snap){ x=Math.round(x*2)/2; y=Math.round(y*2)/2; } return [Math.max(0,Math.min(cols,x)),Math.max(0,Math.min(rows,y))]; }
+function segDist(px,py,w){ const x1=+w[0],y1=+w[1],x2=+w[2],y2=+w[3], dx=x2-x1, dy=y2-y1, L=dx*dx+dy*dy; let t=L?((px-x1)*dx+(py-y1)*dy)/L:0; t=Math.max(0,Math.min(1,t)); return Math.hypot(px-(x1+t*dx),py-(y1+t*dy)); }
+function fogPaint(e){ const P=R.fogPaint; if(!P) return; const m=mapS(), cols=+m.cols, rows=mapRows(m), [px,py]=boardPt(P.board,e,false);
+  const C=cols*FOG_SUB, f=fogS(m), a=f.v.split(''), val=P.mode==='show'?'1':'0'; let ch=false; const cx=Math.floor(px*FOG_SUB), cy=Math.floor(py*FOG_SUB), rr=FOG_SUB+1;
+  for(let y=Math.max(0,cy-rr);y<=Math.min(rows*FOG_SUB-1,cy+rr);y++) for(let x=Math.max(0,cx-rr);x<=Math.min(C-1,cx+rr);x++){ if(a[y*C+x]!==val){ a[y*C+x]=val; ch=true; } }
   if(ch){ f.v=a.join(''); P.ch=true; syncFog(P.board,false,cols,rows); } }
 document.addEventListener('pointerdown',e=>{
-  if(!R.fogBrush) return; const board=e.target.closest&&e.target.closest('.mp-board.rg'); if(!board||!(R.owner||R.local)||!fogOn()) return;
-  e.preventDefault(); e.stopPropagation(); R.fogPaint={board,mode:R.fogBrush,ch:false}; try{ board.setPointerCapture(e.pointerId); }catch(_){} fogPaint(e);
+  const board=e.target.closest&&e.target.closest('.mp-board.rg'); if(!board||!(R.owner||R.local)) return;
+  const m=mapS(), cols=+m.cols, rows=mapRows(m);
+  const dc=e.target.closest('.mp-door');
+  if(dc&&!R.wallTool){ e.preventDefault(); e.stopPropagation(); const w=wallsOf(m)[+dc.dataset.wi]; if(w){ w[4]=(+w[4]===2)?1:2; R._vis=null; fogReveal(m); saveLive(); } return; }
+  if(R.wallTool){ e.preventDefault(); e.stopPropagation();
+    if(R.wallTool==='erase'){ const [x,y]=boardPt(board,e,false), W=wallsOf(m); let bi=-1, bd=.45; W.forEach((w,i)=>{ const d=segDist(x,y,w); if(d<bd){ bd=d; bi=i; } }); if(bi>=0){ W.splice(bi,1); R._vis=null; saveLive(); } return; }
+    const p=boardPt(board,e,true); R.wallDraw={board}; R.wallDraft=[p[0],p[1],p[0],p[1]]; try{ board.setPointerCapture(e.pointerId); }catch(_){} syncWalls(board,false,cols,rows); return; }
+  if(R.fogBrush&&fogOn(m)){ e.preventDefault(); e.stopPropagation(); R.fogPaint={board,mode:R.fogBrush,ch:false}; try{ board.setPointerCapture(e.pointerId); }catch(_){} fogPaint(e); }
 },true);
-document.addEventListener('pointermove',e=>{ if(R.fogPaint){ e.preventDefault(); fogPaint(e); } },true);
-['pointerup','pointercancel'].forEach(tp=>document.addEventListener(tp,()=>{ const P=R.fogPaint; if(!P) return; R.fogPaint=null; if(P.ch) saveLive(); },true));
+document.addEventListener('pointermove',e=>{
+  if(R.wallDraw){ e.preventDefault(); const m=mapS(); const q=boardPt(R.wallDraw.board,e,true); R.wallDraft[2]=q[0]; R.wallDraft[3]=q[1]; syncWalls(R.wallDraw.board,false,+m.cols,mapRows(m)); return; }
+  if(R.fogPaint){ e.preventDefault(); fogPaint(e); }
+},true);
+['pointerup','pointercancel'].forEach(tp=>document.addEventListener(tp,()=>{
+  if(R.wallDraw){ const d=R.wallDraft, board=R.wallDraw.board; R.wallDraw=null; R.wallDraft=null;
+    if(d&&(d[0]!==d[2]||d[1]!==d[3])){ wallsOf().push([d[0],d[1],d[2],d[3],R.wallTool==='door'?1:0]); R._vis=null; fogReveal(); saveLive(); } else { const m=mapS(); syncWalls(board,false,+m.cols,mapRows(m)); } return; }
+  const P=R.fogPaint; if(!P) return; R.fogPaint=null; if(P.ch) saveLive();
+},true));
 /* trascinamento delle pedine (dito, penna o mouse) */
 const mapCanEdit=board=>board&&(board.classList.contains('rg')?!!R.owner||R.local:(!!R.owner||R.local)&&R.view==='schermo');
 let mapTap={at:0,x:0,y:0};
