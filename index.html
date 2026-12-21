@@ -932,6 +932,14 @@ body.tvmode #viewSchermo{position:fixed;inset:0;transform:scale(calc(1 - var(--t
 .yt-c b{font-size:1.1vw;color:#bbb}
 .yt-c p{margin:.2vh 0;font-size:1.3vw;line-height:1.3}
 .yt-c small{color:#888;font-size:1vw}
+.tv-yt.short .yt-left{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto auto 1fr;column-gap:2vw;align-content:start}
+.tv-yt.short .yt-thumb{grid-row:1 / span 5;aspect-ratio:9/16;height:72vh;max-height:none}
+.tv-yt.short .yt-thumb img{right:auto;left:50%;transform:translateX(-50%);height:96%;max-width:120%}
+.tv-yt.short .yt-thumb b{left:6%;right:6%;top:auto;bottom:6%;width:auto;font-size:2.4vw;text-align:center}
+.tv-yt.short .yt-left h2{margin-top:0}
+.yt-shb{position:absolute;left:4%;top:3%;padding:.4vh .8vw;border-radius:.5vw;background:#e1262f;color:#fff;font-weight:700;font-size:1.1vw}
+.rg-ytdr{margin-top:10px;padding:8px;border:1px dashed var(--line)}
+.rg-ytlist em{font-style:normal;font-size:11px;padding:1px 5px;background:var(--red-soft)}
 .rg-ytcur{margin-top:10px;padding:8px;border:1px solid var(--line)}
 .rg-ytcur p{margin:0 0 6px}
 .rg-ytlist{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-direction:column;gap:4px}
@@ -1432,7 +1440,7 @@ body.tvmode #viewSchermo{position:fixed;inset:0;transform:scale(calc(1 - var(--t
 <div id="viewRegia" hidden>
   <div class="wrap rg-wrap">
     <div class="vnav-slot"></div>
-    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 19/12 · 18:16</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
+    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 21/12 · 01:55</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
     <div id="rgBody"></div>
   </div>
 </div>
@@ -3352,6 +3360,7 @@ document.addEventListener('change',e=>{
   if(t.id==='ytTone'){ (R.ytf=R.ytf||{}).tone=t.value; return; }
   if(t.id==='ytFant'){ (R.ytf=R.ytf||{}).fant=t.checked; return; }
   if(t.id==='ytHot'){ (R.ytf=R.ytf||{}).hot=t.checked; return; }
+  if(t.id==='ytShort'){ (R.ytf=R.ytf||{}).short=t.checked; return; }
   if(t.id==='ytSubs'){ const f=R.ytf||{}; if(f.pg){ ytCh(f.pg).subs=Math.max(0,+t.value||0); saveLive(); } return; }
   if(t.id==='ytCh'){ const f=R.ytf||{}; if(f.pg&&t.value.trim()){ ytCh(f.pg).name=t.value.trim(); saveLive(); } return; }
   if(t.id==='rgTrack'){ live.music.track=t.value; live.music.playing=!!t.value; saveLive(); }
@@ -3383,6 +3392,9 @@ document.addEventListener('click',async e=>{
   else if(a==='useinit'){ const p=part(b.dataset.k); const t=p&&p.lastRoll; const o=live.fight&&live.fight.order.find(x=>x.key===b.dataset.k); if(!t||!o) return; o.init=t.tot; o.fant=!!t.fant; saveLive(); renderRegia(); }
   else if(a==='safe'){ live.safe=Math.max(0,Math.min(10,(+live.safe||0)+(+b.dataset.d||0))); saveLive(); renderRegia(); }
   else if(a==='ytpub'){ ytPublish(); }
+  else if(a==='ytdraft'){ const f=R.ytf||{}; if(!f.pg||!String(f.title||'').trim()){ toast('Scegli il PG e scrivi il titolo'); return; } const y=ytS(); y.drafts=Array.isArray(y.drafts)?y.drafts:[]; const d={id:f.draftId||rid(),pg:f.pg,title:String(f.title).trim(),text:String(f.text||''),tone:f.tone||'eroico',short:!!f.short,hot:!!f.hot,extra:String(f.extra||'')}; const i=y.drafts.findIndex(x=>x.id===d.id); if(i>=0) y.drafts[i]=d; else y.drafts.push(d); f.draftId=d.id; saveLive(); renderRegia(); toast('Bozza salvata'); }
+  else if(a==='ytload'){ const d=(ytS().drafts||[]).find(x=>x.id===id); if(!d) return; R.ytf=Object.assign({},R.ytf||{},{pg:d.pg,title:d.title,text:d.text,tone:d.tone,short:!!d.short,hot:!!d.hot,extra:d.extra||'',roll:'',fant:false,draftId:d.id,chName:null}); renderRegia(); }
+  else if(a==='ytddel'){ if(!confirm('Elimino la bozza?')) return; const y=ytS(); y.drafts=(y.drafts||[]).filter(x=>x.id!==id); if(R.ytf&&R.ytf.draftId===id) R.ytf.draftId=''; saveLive(); renderRegia(); }
   else if(a==='ytshow'){ if(ytCur()){ live.mode='yt'; saveLive(); renderRegia(); } }
   else if(a==='ytst'){ const v=ytCur(); if(v){ ytStageSet(v,+b.dataset.v||0); live.mode='yt'; saveLive(); renderRegia(); } }
   else if(a==='ytsel'){ ytS().cur=id; live.mode='yt'; saveLive(); renderRegia(); }
@@ -3595,8 +3607,8 @@ function examRows(){
 }
 function colsFor(n,max){ const cols=n>max?2:1; const rows=Math.max(1,Math.ceil(n/cols)); return {cols,rows}; }
 /* ---------- HeroTube: il canale video di un PG e le reazioni simulate ---------- */
-const YT_TONES=[['eroico','Eroico / ispirazionale'],['divertente','Divertente / sfida'],['tutorial','Tutorial sul Quirk'],['vlog','Vlog dalla U.A.'],['polemica','Opinione / polemica'],['rivelazione','Rivelazione / scoop']];
-const YT_TMUL={eroico:1,divertente:1.3,tutorial:.8,vlog:.9,polemica:1.6,rivelazione:1.8};
+const YT_TONES=[['eroico','Eroico / ispirazionale'],['divertente','Divertente / sfida'],['tutorial','Tutorial sul Quirk'],['vlog','Vlog dalla U.A.'],['polemica','Opinione / polemica'],['rivelazione','Rivelazione / scoop'],['controinfo','Controinformazione · "vi dico io la verità"']];
+const YT_TMUL={eroico:1,divertente:1.3,tutorial:.8,vlog:.9,polemica:1.6,rivelazione:1.8,controinfo:2};
 const YT_STF=[.08,.45,1], YT_STL=['Appena pubblicato','Dopo un giorno','Dopo una settimana'], YT_STC=[4,8,14];
 const YT_POS=['Questo canale merita molto di più!','Già fan di {pg}.','Ok, iscritto.','Mi hai fatto venire voglia di provare a entrare alla U.A.','Finalmente un eroe che parla come noi.','Lo sto facendo vedere a tutta la classe 😂','Plus Ultra! 💪','Tra dieci anni dirò: lo seguivo da prima che diventasse famoso.','Video del giorno, non si discute.','Più video così, per favore!'];
 const YT_NEG=['Ennesimo studente della U.A. che si crede già un pro.','Clickbait.','Audio pessimo, non si capisce niente.','Ma i compiti non li fai?','Tra qualche anno i Quirk spariscono e tu cosa fai, i balletti?','Noioso. Next.','Chi ti ha dato il permesso di filmare a scuola?','Due minuti della mia vita che non torneranno.'];
@@ -3606,6 +3618,7 @@ const YT_TP={
  tutorial:{p:['Finalmente qualcuno spiega come funziona un Quirk come il tuo!','Utilissimo, salvato.','Mio fratello ha un Quirk simile: gli giro il video.'],n:['Spiegato male.','Tanto chi ce l\'ha ancora un Quirk?']},
  vlog:{p:['Adoro vedere com\'è davvero la U.A. da dentro!','Voglio il tour del dormitorio!','La mensa della U.A. sembra un ristorante 😍'],n:['A chi interessa cosa mangi a pranzo?','Video inutile.']},
  polemica:{p:['Grazie per avere il coraggio di dirlo.','«{q}» Qualcuno doveva dirlo.','Condiviso ovunque. La gente deve sapere.'],n:['Fake news.','Ti faranno espellere per questo video.','Parli senza prove.','Chi ti paga?']},
+ controinfo:{p:['Finalmente qualcuno che dice le cose come stanno.','I media non ve lo diranno mai. Lui sì.','«{q}» Questo va condiviso ovunque.','Io c\'ero: ha ragione su tutto.','Parte 2 quando??'],n:['Ecco il complottista della U.A.','Fai numeri sulla pelle di un innocente.','Fonte: fidati bro.','Hai quindici anni e ti credi un giornalista.','«Io faccio solo domande» 🙄']},
  rivelazione:{p:['Aspetta… è VERO?','Ho i brividi. Che cosa sta succedendo davvero?','«{q}» Ricordatevi di questo momento.'],n:['Teoria del complotto da quattro soldi.','Tutto inventato per le views.','Segnalato.']}
 };
 const YT_TOPIC=[
@@ -3628,12 +3641,12 @@ function ytGen(f,pg,subsBefore,id){
   const r=ytRng(id+'|'+f.title+'|'+f.roll), pick=a=>a[Math.floor(r()*a.length)];
   const roll=+f.roll||0, tier=f.fant?4:roll>=18?3:roll>=14?2:roll>=9?1:0, tone=f.tone||'eroico', hot=!!f.hot;
   const base=300+subsBefore*1.5;
-  const views=Math.max(37,Math.round(base*[.4,1,2.2,4,10][tier]*(YT_TMUL[tone]||1)*(hot?1.8:1)*(.8+r()*.45)));
-  let pos=[.3,.55,.7,.82,.9][tier]; if(tone==='polemica'||tone==='rivelazione') pos-=.15; if(hot) pos-=.05; pos=Math.max(.15,Math.min(.95,pos));
-  const eng=[.02,.04,.06,.08,.1][tier]*(tone==='polemica'?1.3:1);
+  const views=Math.max(37,Math.round(base*[.4,1,2.2,4,10][tier]*(YT_TMUL[tone]||1)*(hot?1.8:1)*(f.short?3:1)*(.8+r()*.45)));
+  let pos=[.3,.55,.7,.82,.9][tier]; if(tone==='polemica'||tone==='rivelazione'||tone==='controinfo') pos-=.15; if(hot) pos-=.05; pos=Math.max(.15,Math.min(.95,pos));
+  const sh=!!f.short; const eng=[.02,.04,.06,.08,.1][tier]*(tone==='polemica'||tone==='controinfo'?1.3:1)*(sh?1.3:1);
   const likes=Math.round(views*eng*pos), dis=Math.round(views*eng*(1-pos)*.6);
-  const subsGain=Math.round(views*[.002,.006,.012,.02,.035][tier]*(tone==='polemica'?.7:1));
-  const nCom=Math.max(3,Math.round(views*[.004,.007,.01,.012,.015][tier]*(tone==='polemica'||tone==='rivelazione'?1.8:1)));
+  const subsGain=Math.round(views*[.002,.006,.012,.02,.035][tier]*(tone==='polemica'?.7:1)*(sh?.6:1));
+  const nCom=Math.max(3,Math.round(views*[.004,.007,.01,.012,.015][tier]*(tone==='polemica'||tone==='rivelazione'||tone==='controinfo'?1.8:1)*(sh?.5:1)));
   const trend=(tier>=3&&views>4000)||f.fant?(f.fant?1+Math.floor(r()*5):3+Math.floor(r()*27)):0;
   const pgName=(pg&&(pg.name||pg.hero))||'', pgf=pgName.split(/\s+/)[0]||pgName, q=ytQuote(f.text,r), hay=(f.title||'')+' '+(f.text||'');
   const user=()=>'@'+pick(YT_UA)+pick(YT_UB);
@@ -3668,9 +3681,10 @@ function ytPublish(){
   if(!String(f.title||'').trim()){ toast('Scrivi il titolo del video'); return; }
   const y=ytS(), ch=ytCh(c.id); if(f.chName) ch.name=f.chName; const before=+ch.subs||0, id=rid();
   const g=ytGen(f,c,before,id);
-  const v=Object.assign({id,pg:c.id,title:String(f.title).trim(),text:String(f.text||''),tone:f.tone||'eroico',roll:+f.roll||0,fant:!!f.fant,hot:!!f.hot,at:Date.now(),subsBefore:before},g);
+  const v=Object.assign({id,pg:c.id,title:String(f.title).trim(),text:String(f.text||''),tone:f.tone||'eroico',short:!!f.short,roll:+f.roll||0,fant:!!f.fant,hot:!!f.hot,at:Date.now(),subsBefore:before},g);
+  if(f.draftId){ y.drafts=(y.drafts||[]).filter(d=>d.id!==f.draftId); }
   y.vids.unshift(v); y.vids=y.vids.slice(0,30); y.cur=id; ytStageSet(v,0); live.mode='yt';
-  R.ytf=Object.assign({},f,{title:'',text:'',roll:'',fant:false,extra:''});
+  R.ytf=Object.assign({},f,{title:'',text:'',roll:'',fant:false,extra:'',short:false,draftId:''});
   saveLive(); renderRegia(); toast('Video pubblicato su HeroTube');
 }
 function ytVals(v,now){
@@ -3679,7 +3693,7 @@ function ytVals(v,now){
 }
 function ytHtml(){
   const y=ytS(), f=R.ytf=R.ytf||{pg:(store.chars[0]||{}).id||'',tone:'eroico'}; const ch=f.pg?ytCh(f.pg):null; const v=ytCur();
-  const pgOpt=store.chars.map(c=>opt(c.id,c.name||c.hero||'PG',f.pg)).join('');
+  const pgOpt=store.chars.map(c=>opt(c.id,c.name||c.hero||'PG',f.pg)).join(''); y.drafts=Array.isArray(y.drafts)?y.drafts:[];
   const mine=y.vids.filter(x=>x.pg===f.pg);
   return `<section class="rg-box"><div class="rg-h"><h3>HeroTube · canale di un PG</h3><div class="rg-acts">${v?`<button class="btn sm primary" data-rg="ytshow">${live.mode==='yt'?'In onda':'Mostra sulla TV'}</button>`:''}</div></div>
     <p class="hint" style="margin:0 0 6px">Il giocatore ti dice cosa vuole dire nel video; tu lo scrivi qui, fai tirare il d616 (Ego, o l'abilità che ti sembra giusta) e premi Pubblica. Visualizzazioni, like, iscritti e commenti si calcolano dal tiro, dal tono e dagli argomenti.</p>
@@ -3691,10 +3705,11 @@ function ytHtml(){
       <label class="w2">Titolo del video<input id="ytTitle" value="${esc(f.title||'')}" placeholder="Ho affrontato lo Zero all'esame della U.A.!"></label>
       <label class="w2">Cosa dice nel video (le sue parole: i commenti citano le frasi)<textarea id="ytText" rows="4">${esc(f.text||'')}</textarea></label>
       <label>Totale del tiro<input id="ytRoll" type="number" inputmode="numeric" value="${esc(String(f.roll??''))}"></label>
-      <div class="rg-row" style="align-items:flex-end"><button class="btn sm" data-rg="ytroll">🎲 Tira (Ego)</button><label class="rg-chk"><input type="checkbox" id="ytFant"${f.fant?' checked':''}> Fantastico</label><label class="rg-chk"><input type="checkbox" id="ytHot"${f.hot?' checked':''}> Argomento caldo</label></div>
+      <div class="rg-row" style="align-items:flex-end"><button class="btn sm" data-rg="ytroll">🎲 Tira (Ego)</button><label class="rg-chk"><input type="checkbox" id="ytFant"${f.fant?' checked':''}> Fantastico</label><label class="rg-chk"><input type="checkbox" id="ytHot"${f.hot?' checked':''}> Argomento caldo</label><label class="rg-chk"><input type="checkbox" id="ytShort"${f.short?' checked':''}> Short (verticale, 30 s)</label></div>
       <label class="w2">Commenti scritti da te, uno per riga: utente: testo (facoltativi, compaiono per primi)<textarea id="ytExtra" rows="2" placeholder="@shield_official: Bel video, ragazzo. Passa dalla mia agenzia.">${esc(f.extra||'')}</textarea></label>
     </div>
-    <div class="rg-acts"><button class="btn primary" data-rg="ytpub">Pubblica e mostra sulla TV</button></div>
+    <div class="rg-acts"><button class="btn primary" data-rg="ytpub">Pubblica e mostra sulla TV</button><button class="btn" data-rg="ytdraft">Salva come bozza</button></div>
+    ${(y.drafts||[]).length?`<div class="rg-ytdr"><b>Bozze pronte</b><ul class="rg-ytlist">${y.drafts.map(d=>`<li${d.id===f.draftId?' class="on"':''}><span>${d.short?'<em>Short</em> ':''}${esc(d.title)} · ${esc((store.chars.find(c=>c.id===d.pg)||{}).name||'')}</span><button class="btn sm" data-rg="ytload" data-id="${esc(d.id)}">Carica</button><button class="btn sm ghost" data-rg="ytddel" data-id="${esc(d.id)}" aria-label="Elimina bozza">✕</button></li>`).join('')}</ul><p class="hint" style="margin:4px 0 0">"Carica" mette la bozza nel modulo: poi fai tirare e premi Pubblica.</p></div>`:''}
     ${v?`<div class="rg-ytcur"><p><b>${esc(v.title)}</b> · ${esc((store.chars.find(c=>c.id===v.pg)||{}).name||'')}<br><small>Tiro ${v.roll}${v.fant?' · Fantastico':''} · a fine settimana: ${ytFmt(v.views)} visualizzazioni, ${ytFmt(v.likes)} like, +${ytFmt(v.subsGain)} iscritti${v.trend?' · #'+v.trend+' in tendenza':''}</small></p>
       <div class="rg-modes">${YT_STL.map((l,i)=>`<button class="btn sm${(v.stage||0)===i?' primary':''}" data-rg="ytst" data-v="${i}">${l}</button>`).join('')}</div></div>`:''}
     ${mine.length?`<details class="rg-fold"><summary>Video del canale (${mine.length})</summary><ul class="rg-ytlist">${mine.map(x=>`<li${x.id===y.cur?' class="on"':''}><span>${esc(x.title)} · ${ytFmt(x.views*YT_STF[x.stage||0])} vis.</span><button class="btn sm ghost" data-rg="ytsel" data-id="${esc(x.id)}">Mostra</button><button class="btn sm ghost" data-rg="ytdel" data-id="${esc(x.id)}" aria-label="Elimina video">✕</button></li>`).join('')}</ul></details>`:''}
@@ -3707,10 +3722,10 @@ function tvYt(){
   const col=/^#[0-9a-f]{6}$/i.test(w.color||'')?w.color:'#e1262f';
   const st=v.stage||0, list=v.comments.slice(0,ytShown(v,st));
   const ago=['adesso','1 giorno fa','1 settimana fa'][st];
-  return `<div class="tv-yt" data-yt="${esc(v.id)}" style="--pc:${col}">
+  return `<div class="tv-yt${v.short?' short':''}" data-yt="${esc(v.id)}" style="--pc:${col}">
     <div class="yt-top"><span class="yt-logo"><i>▶</i>HeroTube</span><span class="yt-search">${esc(v.title)}</span>${v.trend&&st>0?`<span class="yt-trend">🔥 #${v.trend} in tendenza</span>`:''}</div>
     <div class="yt-main"><div class="yt-left">
-      <div class="yt-thumb">${fig?`<img src="${esc(fig)}" alt="">`:''}<b>${esc(v.title)}</b><span class="yt-play">▶</span></div>
+      <div class="yt-thumb">${fig?`<img src="${esc(fig)}" alt="">`:''}<b>${esc(v.title.replace(/#shorts/ig,'').trim())}</b><span class="yt-play">▶</span>${v.short?'<span class="yt-shb">Shorts</span>':''}</div>
       <h2>${esc(v.title)}</h2>
       <div class="yt-meta"><span class="yt-num" data-k="views">0</span> visualizzazioni · ${ago}
         <span class="yt-lk">👍 <b class="yt-num" data-k="likes">0</b></span><span class="yt-lk">👎 <b class="yt-num" data-k="dis">0</b></span></div>
