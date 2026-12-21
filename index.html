@@ -1484,7 +1484,7 @@ body.tvmode #viewSchermo{position:fixed;inset:0;transform:scale(calc(1 - var(--t
 <div id="viewRegia" hidden>
   <div class="wrap rg-wrap">
     <div class="vnav-slot"></div>
-    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 21/12 · 22:33</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
+    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 21/12 · 22:35</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
     <div id="rgBody"></div>
   </div>
 </div>
@@ -3683,7 +3683,7 @@ function drNew(){
   live.draw={id:rid(),at:Date.now()+400,a,b,j:DR_JOLLY,swap:Math.random()<.5,pool};
   live.mode='squadre'; saveLive(); renderRegia();
 }
-function drInfo(ref){ const i=tokInfo({ref}); if(!i) return null; let full=i.name;
+function drInfo(ref){ let i=null; try{ i=tokInfo({ref},new Set()); }catch(e){ i=null; } if(!i) return null; let full=i.name;
   if(ref.startsWith('pg:')){ const c=store.chars.find(x=>x.id===ref.slice(3)); if(c) full=c.name||c.hero||full; } else { const p=pngOf(ref.slice(4)); if(p) full=String(p.name||p.hero||full).replace(/\s*\(.*?\)\s*/g,' ').trim(); }
   return {w:i.w,name:i.name,full}; }
 function drOrder(d){ const o=[]; const n=Math.max(d.a.length,d.b.length); for(let i=0;i<n;i++){ if(d.a[i]) o.push(['a',i,d.a[i]]); if(d.b[i]) o.push(['b',i,d.b[i]]); } return o; }
@@ -4236,7 +4236,7 @@ const mapRows=m=>Math.max(5,Math.round((+m.cols||24)*9/16));
 function mapBg(m){ const sc=R.scenes.find(s=>s.id===(m.bg||live.sceneId)); return sc?srcOf(sc.img):''; }
 const MAP_SHELL='<div class="mp-bg"></div><div class="mp-grid"></div><div class="mp-ranges"></div><div class="mp-toks"></div><svg class="mp-aim" viewBox="0 0 100 100" preserveAspectRatio="none"></svg><span class="mp-aimlbl" hidden></span><div class="mp-fx"></div><div class="mp-pings"></div>';
 function mapEnemyOf(t,claimed){
-  const f=live.fight; if(!f||!t.ref.startsWith('png:')) return null; const pid=t.ref.slice(4); const E=f.enemies||[];
+  claimed=claimed||new Set(); const f=live.fight; if(!f||!t.ref.startsWith('png:')) return null; const pid=t.ref.slice(4); const E=f.enemies||[];
   let e=t.ek&&E.find(x=>x.k===t.ek&&x.png===pid);
   if(!e) e=E.find(x=>x.png===pid&&!claimed.has(x.k));
   if(e) claimed.add(e.k); return e||null;
