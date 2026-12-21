@@ -898,6 +898,7 @@ body.tvmode #viewSchermo{position:fixed;inset:0;transform:scale(calc(1 - var(--t
 .rg-rolls li{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:4px 6px;border:1px solid var(--line);background:var(--red-soft)}
 .rg-rolls li .btn{margin-left:auto}
 .rg-rolls small{color:var(--muted)}
+.rg-offline{position:sticky;top:0;z-index:50;margin:0 0 8px;padding:10px 14px;background:#e1262f;color:#fff;font-size:14px}
 /* ===== Sorteggio squadre ===== */
 .tv-dr{position:absolute;inset:0;display:flex;flex-direction:column;padding:4vh 4vw;background:radial-gradient(circle at 50% 40%,#1b2550 0,#0a0f22 70%);color:#fff;font-family:var(--f-body)}
 .dr-head{display:flex;align-items:center;gap:1.6vw}
@@ -1483,7 +1484,7 @@ body.tvmode #viewSchermo{position:fixed;inset:0;transform:scale(calc(1 - var(--t
 <div id="viewRegia" hidden>
   <div class="wrap rg-wrap">
     <div class="vnav-slot"></div>
-    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 21/12 · 22:13</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
+    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 21/12 · 22:32</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
     <div id="rgBody"></div>
   </div>
 </div>
@@ -1924,6 +1925,7 @@ function(t){t.__bidiEngine__=t.prototype.__bidiEngine__=function(t){var r,n,i,a,
 //# sourceMappingURL=jspdf.umd.min.js.map
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>if(!window.supabase) document.write('<script src="https://unpkg.com/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"><\/script>');</script>
 <script>
 /* ===== Collegamento a Supabase =====
    Sostituisce il salvataggio della piattaforma Claude (window.claude.use: db, user, assets, downloads)
@@ -3126,6 +3128,7 @@ let edit=null; // {col, obj}
 function opt(v,l,sel){ return `<option value="${esc(v)}"${v===sel?' selected':''}>${esc(l)}</option>`; }
 function renderRegia(){
   if(R.view!=='regia') return;
+  setTimeout(()=>{ const vr=document.getElementById('viewRegia'); if(!vr) return; let w=document.getElementById('rgOffline'); if(R.local){ if(!w){ w=document.createElement('div'); w.id='rgOffline'; w.className='rg-offline'; w.innerHTML='⚠ <b>Regia non collegata al database.</b> Stai vedendo una copia vuota o vecchia salvata su questo dispositivo, e le modifiche non arrivano alla TV. Ricarica la pagina; se resta così, controlla la connessione.'; vr.prepend(w); } } else if(w) w.remove(); },0);
   const sc=R.scenes.find(s=>s.id===live.sceneId);
   const modes=[['nero','Titolo'],['scena','Scena'],['mappa','Tavolo'],['personaggio','Personaggio'],['fight','Fight'],['tg','TG']];
   const ep=R.eps.find(x=>x.id===live.epId), cl=R.clues.find(x=>x.id===live.clueId);
