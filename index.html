@@ -1104,6 +1104,9 @@ body.tvmode #viewSchermo{position:fixed;inset:0;transform:scale(calc(1 - var(--t
 .mp-walls{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 .mp-walls line{stroke-width:3;vector-effect:non-scaling-stroke;stroke-linecap:round}
 .mp-walls .wl{stroke:#ff7a45}.mp-walls .dr{stroke:#ffe100;stroke-dasharray:6 4}.mp-walls .dr.op{stroke:#4ade80}.mp-walls .draft{opacity:.75}
+.mp-stair{fill:rgba(250,204,21,.12);stroke:#facc15;stroke-width:2;stroke-dasharray:4 3;vector-effect:non-scaling-stroke}.mp-stair.draft{fill:rgba(250,204,21,.25)}
+.mp-stairt{font:700 .42px sans-serif;fill:#facc15;paint-order:stroke;stroke:#000;stroke-width:.08px}
+.mp-stairbar{display:inline-flex;gap:4px;align-items:center;font-weight:700}
 .mp-door{fill:#ffe100;stroke:#000;stroke-width:1.5;vector-effect:non-scaling-stroke;pointer-events:auto;cursor:pointer}.mp-door.op{fill:#4ade80}
 .mp-walls.edit .mp-door{pointer-events:none}
 .mp-slot.brushing .mp-board{cursor:crosshair}
@@ -1448,7 +1451,7 @@ body.tvmode #viewSchermo{position:fixed;inset:0;transform:scale(calc(1 - var(--t
 <div id="viewRegia" hidden>
   <div class="wrap rg-wrap">
     <div class="vnav-slot"></div>
-    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 21/12 · 09:41</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
+    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 21/12 · 18:28</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
     <div id="rgBody"></div>
   </div>
 </div>
@@ -4126,6 +4129,13 @@ function fogS(m){ m=m||mapS(); const n=(+m.cols*FOG_SUB)*(mapRows(m)*FOG_SUB); i
 function fogOn(m){ m=m||mapS(); return !!(m.fog&&m.fog.on); }
 /* muri della mappa in uso: [x1,y1,x2,y2,tipo] in caselle; tipo 0 muro, 1 porta chiusa, 2 porta aperta */
 function wallsOf(m){ m=m||mapS(); const k=m.bg||live.sceneId||'_'; if(!m.walls||typeof m.walls!=='object'||Array.isArray(m.walls)) m.walls={}; if(!Array.isArray(m.walls[k])) m.walls[k]=[]; return m.walls[k]; }
+/* scale e collegamenti tra piani: {k:lettera, f:nome del piano, x,y,w,h} in caselle */
+function linksOf(m){ m=m||mapS(); const k=m.bg||live.sceneId||'_'; if(!m.links||typeof m.links!=='object'||Array.isArray(m.links)) m.links={}; if(!Array.isArray(m.links[k])) m.links[k]=[]; return m.links[k]; }
+function stairOf(m,t){ const s=+t.s||1, cx=+t.x+s/2, cy=+t.y+s/2; return linksOf(m).find(l=>cx>=l.x&&cx<=l.x+l.w&&cy>=l.y&&cy<=l.y+l.h)||null; }
+function stairMove(m,t,dst){ const s=+t.s||1; const busy=(x,y)=>m.tokens.some(o=>o!==t&&x<+o.x+(+o.s||1)&&x+s>+o.x&&y<+o.y+(+o.s||1)&&y+s>+o.y);
+  let px=Math.floor(dst.x), py=Math.floor(dst.y);
+  outer: for(let y=Math.floor(dst.y);y<=Math.ceil(dst.y+dst.h)-s;y++) for(let x=Math.floor(dst.x);x<=Math.ceil(dst.x+dst.w)-s;x++){ if(!busy(x,y)){ px=x; py=y; break outer; } }
+  t.x=px; t.y=py; t.jump=Date.now(); }
 function visSegs(m,cols,rows){ const S=wallsOf(m).filter(w=>(+w[4]||0)!==2).map(w=>[+w[0],+w[1],+w[2],+w[3]]); S.push([0,0,cols,0],[cols,0,cols,rows],[cols,rows,0,rows],[0,rows,0,0]); return S; }
 function rayHit(px,py,dx,dy,S){
   let best=Infinity;
@@ -4187,7 +4197,9 @@ function syncWalls(el,tv,cols,rows){
   sv.setAttribute('viewBox',`0 0 ${cols} ${rows}`); const W=wallsOf(m);
   const h=W.map((w,i)=>{ const t=+w[4]||0; const ln=`<line x1="${w[0]}" y1="${w[1]}" x2="${w[2]}" y2="${w[3]}" class="${t?(t===2?'dr op':'dr'):'wl'}"/>`;
     return t?ln+`<circle cx="${(+w[0]+ +w[2])/2}" cy="${(+w[1]+ +w[3])/2}" r=".32" class="mp-door${t===2?' op':''}" data-wi="${i}"/>`:ln; }).join('')
-    +(R.wallDraft?`<line x1="${R.wallDraft[0]}" y1="${R.wallDraft[1]}" x2="${R.wallDraft[2]}" y2="${R.wallDraft[3]}" class="${R.wallTool==='door'?'dr':'wl'} draft"/>`:'');
+    +linksOf(m).map(l=>`<rect x="${l.x}" y="${l.y}" width="${l.w}" height="${l.h}" class="mp-stair"/><text x="${l.x+.15}" y="${l.y+.55}" class="mp-stairt">${esc(l.k)} · ${esc(l.f)}</text>`).join('')
+    +(R.wallDraft&&R.wallTool==='stair'?`<rect x="${Math.min(R.wallDraft[0],R.wallDraft[2])}" y="${Math.min(R.wallDraft[1],R.wallDraft[3])}" width="${Math.abs(R.wallDraft[2]-R.wallDraft[0])}" height="${Math.abs(R.wallDraft[3]-R.wallDraft[1])}" class="mp-stair draft"/>`:'')
+    +(R.wallDraft&&R.wallTool!=='stair'?`<line x1="${R.wallDraft[0]}" y1="${R.wallDraft[1]}" x2="${R.wallDraft[2]}" y2="${R.wallDraft[3]}" class="${R.wallTool==='door'?'dr':'wl'} draft"/>`:'');
   if(sv._h!==h){ sv._h=h; sv.innerHTML=h; }
   sv.classList.toggle('edit',!!R.wallTool);
 }
@@ -4203,6 +4215,7 @@ function syncMap(el,tv){
     let d=box.querySelector(`.mp-tok[data-tid="${t.id}"]`);
     if(!d){ d=document.createElement('div'); d.className='mp-tok pop'; d.dataset.tid=t.id; box.appendChild(d); setTimeout(()=>d.classList.remove('pop'),600); }
     const s=Math.max(1,Math.min(4,+t.s||1)), x=Math.max(0,Math.min(cols-s,+t.x||0)), y=Math.max(0,Math.min(rows-s,+t.y||0));
+    if(t.jump&&d._jump!==t.jump&&Date.now()-t.jump<4000){ d._jump=t.jump; d.style.transition='none'; d.classList.remove('pop'); void d.offsetWidth; d.classList.add('pop'); setTimeout(()=>{ d.style.transition=''; d.classList.remove('pop'); },650); }
     if(!(R.drag&&R.drag.id===t.id&&R.drag.el===d)){ d.style.left=(x/cols*100)+'%'; d.style.top=(y/rows*100)+'%'; }
     d.style.width=(s/cols*100)+'%'; d.style.height=(s/rows*100)+'%'; d.style.zIndex=String(10+i);
     d.style.setProperty('--pc',/^#[0-9a-f]{6}$/i.test(inf.w.color||'')?inf.w.color:'#5b6478'); d.style.setProperty('--ts',s);
@@ -4252,11 +4265,11 @@ function mapSectionHtml(){
     ${(()=>{ const fg=fogS(m), nW=wallsOf(m).length, tool=(k,l)=>`<button class="btn sm${R.wallTool===k?' primary':''}" data-rg="mpwall" data-v="${k}">${l}</button>`; return `<div class="rg-row mp-fogbar" style="align-items:center"><label class="rg-chk"><input type="checkbox" id="mpFog"${fg.on?' checked':''}> Nebbia di esplorazione</label>${fg.on?`<label class="rg-vol">Vista dei PG <select id="mpFogR" aria-label="Raggio di vista dei PG">${[[4,'4 caselle'],[6,'6 caselle'],[8,'8 caselle'],[12,'12 caselle'],[40,'Senza limite']].map(([n,l])=>opt(String(n),l,String(fg.r))).join('')}</select></label>
       <button class="btn sm${R.fogBrush==='show'?' primary':''}" data-rg="mpfogb" data-v="show">Pennello: scopri</button><button class="btn sm${R.fogBrush==='hide'?' primary':''}" data-rg="mpfogb" data-v="hide">Pennello: copri</button>
       <button class="btn sm ghost" data-rg="mpfogall" data-v="1">Scopri tutto</button><button class="btn sm ghost" data-rg="mpfogall" data-v="0">Copri tutto</button>`:''}</div>
-    <div class="rg-row mp-fogbar" style="align-items:center"><span class="hint" style="margin:0">Muri e porte (${nW})</span>${tool('wall','Disegna muri')}${tool('door','Disegna porte')}${tool('erase','Gomma')}${nW?`<button class="btn sm ghost" data-rg="mpwallclr">Cancella tutti</button>`:''}</div>`; })()}
+    <div class="rg-row mp-fogbar" style="align-items:center"><span class="hint" style="margin:0">Muri e porte (${nW}) · scale (${linksOf(m).length})</span>${tool('wall','Disegna muri')}${tool('door','Disegna porte')}${tool('stair','Disegna scale')}${tool('erase','Gomma')}${nW?`<button class="btn sm ghost" data-rg="mpwallclr">Cancella tutti</button>`:''}</div>`; })()}
     <div id="rgMapSlot" class="mp-slot${(R.fogBrush&&fogOn(m))||R.wallTool?' brushing':''}"></div>
-    <p class="hint" style="margin:6px 0 0">${fogOn(m)?'Nebbia attiva: i PG vedono quello che i muri non coprono; dove sono già passati resta in penombra. Sulla TV i nemici si vedono solo se un PG li ha in vista. Tocca il pallino di una porta per aprirla o chiuderla. ':''}${R.wallTool?'Disegna trascinando da un punto all\'altro: i muri si agganciano a metà casella. Con la gomma tocchi un muro per toglierlo. Ripremi lo strumento per uscire. ':''}Trascina le pedine: sulla TV scorrono fino alla nuova casella. Tocca una pedina per le opzioni. Doppio tocco su un punto vuoto: un segnale lampeggia sulla TV.</p>
+    <p class="hint" style="margin:6px 0 0">${fogOn(m)?'Nebbia attiva: i PG vedono quello che i muri non coprono; dove sono già passati resta in penombra. Sulla TV i nemici si vedono solo se un PG li ha in vista. Tocca il pallino di una porta per aprirla o chiuderla. ':''}${R.wallTool==='stair'?'Trascina un rettangolo sopra la scala, poi scrivi la lettera (A, B…) e il piano: le scale con la stessa lettera sono collegate. ':R.wallTool?'Disegna trascinando da un punto all\'altro: i muri si agganciano a metà casella. Con la gomma tocchi un muro o una scala per toglierli. Ripremi lo strumento per uscire. ':''}Trascina le pedine: sulla TV scorrono fino alla nuova casella. Tocca una pedina per le opzioni. Doppio tocco su un punto vuoto: un segnale lampeggia sulla TV.</p>
     ${si?`<div class="rg-row mp-selbar" style="align-items:center"><b>${esc(si.name)}</b><span class="hint" style="margin:0">Grandezza</span>${[1,2,3,4].map(n=>`<button class="btn sm${(+sel.s||1)===n?' primary':''}" data-rg="mpsize" data-v="${n}">${n}×${n}</button>`).join('')}
-      <button class="btn sm" data-rg="mphide">${sel.hid?'Mostra ai giocatori':'Nascondi ai giocatori'}</button><button class="btn sm ghost" data-rg="mpdel">Togli dal tavolo</button><button class="btn sm ghost" data-rg="mpdesel">Chiudi</button></div>`:''}
+      ${(()=>{ const st=stairOf(m,sel); if(!st) return ''; const L=linksOf(m); return `<span class="mp-stairbar">Scala ${esc(st.k)} →${L.map((l,i)=>l!==st&&l.k===st.k?`<button class="btn sm primary" data-rg="mpstair" data-v="${i}">${esc(l.f)}</button>`:'').join('')}</span>`; })()}<button class="btn sm" data-rg="mphide">${sel.hid?'Mostra ai giocatori':'Nascondi ai giocatori'}</button><button class="btn sm ghost" data-rg="mpdel">Togli dal tavolo</button><button class="btn sm ghost" data-rg="mpdesel">Chiudi</button></div>`:''}
     <div class="rg-sub">Aggiungi pedine</div>
     <div class="rg-row">${missPg.length?`<button class="btn sm primary" data-rg="mpallpg">Tutti i PG</button>${missPg.map(c=>`<button class="btn sm" data-rg="mpaddpg" data-id="${esc(c.id)}">+ ${esc(String(c.name||c.hero||'PG').split(/\s+/)[0])}</button>`).join('')}`:'<span class="hint" style="margin:0">Tutti i PG sono sul tavolo.</span>'}</div>
     <div class="rg-row"><select id="mpPng" aria-label="PNG o nemico da aggiungere">${foldersAll().map(fo=>{ const L=R.pngs.filter(p=>folderOf(p)===fo); return L.length?`<optgroup label="${esc(fo)}">${L.map(p=>opt(p.id,p.name||p.hero||'PNG','')).join('')}</optgroup>`:''; }).join('')}</select><button class="btn sm" data-rg="mpaddpng">+ Aggiungi</button>
@@ -4277,6 +4290,7 @@ document.addEventListener('click',e=>{
   else if(a==='mpaddpng'){ const id=($('#mpPng')||{}).value; if(!id) return; const p=pngOf(id); R.mapSel=mapAdd('png:'+id,{s:/gigante|robot-0|zero/i.test((p&&(p.name+' '+p.id))||'')?3:1}).id; }
   else if(a==='mpaddfoes'){ (live.fight.enemies||[]).forEach(en=>{ if(!m.tokens.some(t=>t.ek===en.k)) mapAdd('png:'+en.png,{ek:en.k}); }); }
   else if(a==='mpwall'){ R.wallTool=R.wallTool===b.dataset.v?'':b.dataset.v; R.fogBrush=''; renderRegia(); return; }
+  else if(a==='mpstair'){ const t=m.tokens.find(x=>x.id===R.mapSel), dst=linksOf(m)[+b.dataset.v]; if(t&&dst){ stairMove(m,t,dst); R._vis=null; fogReveal(m); } }
   else if(a==='mpwallclr'){ if(!confirm('Cancello tutti i muri e le porte di questa mappa?')) return; wallsOf(m).length=0; R._vis=null; }
   else if(a==='mpfogb'){ R.fogBrush=R.fogBrush===b.dataset.v?'':b.dataset.v; R.wallTool=''; renderRegia(); return; }
   else if(a==='mpfogall'){ const f=fogS(m); f.v=(b.dataset.v==='1'?'1':'0').repeat(f.v.length); if(b.dataset.v!=='1') fogReveal(m); }
@@ -4356,7 +4370,8 @@ document.addEventListener('pointerdown',e=>{
   const dc=e.target.closest('.mp-door');
   if(dc&&!R.wallTool){ e.preventDefault(); e.stopPropagation(); const w=wallsOf(m)[+dc.dataset.wi]; if(w){ w[4]=(+w[4]===2)?1:2; R._vis=null; fogReveal(m); saveLive(); } return; }
   if(R.wallTool){ e.preventDefault(); e.stopPropagation();
-    if(R.wallTool==='erase'){ const [x,y]=boardPt(board,e,false), W=wallsOf(m); let bi=-1, bd=.45; W.forEach((w,i)=>{ const d=segDist(x,y,w); if(d<bd){ bd=d; bi=i; } }); if(bi>=0){ W.splice(bi,1); R._vis=null; saveLive(); } return; }
+    if(R.wallTool==='erase'){ const [x,y]=boardPt(board,e,false), W=wallsOf(m); let bi=-1, bd=.45; W.forEach((w,i)=>{ const d=segDist(x,y,w); if(d<bd){ bd=d; bi=i; } }); if(bi>=0){ W.splice(bi,1); R._vis=null; saveLive(); return; }
+      const L=linksOf(m), li=L.findIndex(l=>x>=l.x&&x<=l.x+l.w&&y>=l.y&&y<=l.y+l.h); if(li>=0&&confirm('Tolgo la scala '+L[li].k+' ('+L[li].f+')?')){ L.splice(li,1); saveLive(); } return; }
     const p=boardPt(board,e,true); R.wallDraw={board}; R.wallDraft=[p[0],p[1],p[0],p[1]]; try{ board.setPointerCapture(e.pointerId); }catch(_){} syncWalls(board,false,cols,rows); return; }
   if(R.fogBrush&&fogOn(m)){ e.preventDefault(); e.stopPropagation(); R.fogPaint={board,mode:R.fogBrush,ch:false}; try{ board.setPointerCapture(e.pointerId); }catch(_){} fogPaint(e); }
 },true);
@@ -4366,7 +4381,9 @@ document.addEventListener('pointermove',e=>{
 },true);
 ['pointerup','pointercancel'].forEach(tp=>document.addEventListener(tp,()=>{
   if(R.wallDraw){ const d=R.wallDraft, board=R.wallDraw.board; R.wallDraw=null; R.wallDraft=null;
-    if(d&&(d[0]!==d[2]||d[1]!==d[3])){ wallsOf().push([d[0],d[1],d[2],d[3],R.wallTool==='door'?1:0]); R._vis=null; fogReveal(); saveLive(); } else { const m=mapS(); syncWalls(board,false,+m.cols,mapRows(m)); } return; }
+    if(d&&R.wallTool==='stair'){ const x=Math.floor(Math.min(d[0],d[2])), y=Math.floor(Math.min(d[1],d[3])), w=Math.max(1,Math.ceil(Math.max(d[0],d[2]))-x), h=Math.max(1,Math.ceil(Math.max(d[1],d[3]))-y);
+      const k=(prompt('Lettera o nome della scala (le scale con lo stesso nome sono collegate):','A')||'').trim(); if(k){ const f=(prompt('Nome del piano di questa scala:','Piano terra')||'').trim()||'Piano'; linksOf().push({k,f,x,y,w,h}); saveLive(); } else { const m=mapS(); syncWalls(board,false,+m.cols,mapRows(m)); } }
+    else if(d&&(d[0]!==d[2]||d[1]!==d[3])){ wallsOf().push([d[0],d[1],d[2],d[3],R.wallTool==='door'?1:0]); R._vis=null; fogReveal(); saveLive(); } else { const m=mapS(); syncWalls(board,false,+m.cols,mapRows(m)); } return; }
   const P=R.fogPaint; if(!P) return; R.fogPaint=null; if(P.ch) saveLive();
 },true));
 /* trascinamento delle pedine (dito, penna o mouse) */
