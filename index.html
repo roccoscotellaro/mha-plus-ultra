@@ -1483,7 +1483,7 @@ body.tvmode #viewSchermo{position:fixed;inset:0;transform:scale(calc(1 - var(--t
 <div id="viewRegia" hidden>
   <div class="wrap rg-wrap">
     <div class="vnav-slot"></div>
-    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 21/12 · 22:04</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
+    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 21/12 · 22:13</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
     <div id="rgBody"></div>
   </div>
 </div>
@@ -3103,6 +3103,8 @@ function pwAtk(c,en){ const pw=c&&(c.powers||[]).find(x=>x.en===en); const f=pw&
   const m=d.match(/[Aa]ttacco (?:di |in )?(Mischia|Agilità|Ego|Logica)[^.;]{0,30}?contro (?:la |le )?(?:difes[ae] di )?(Mischia|Agilità|Ego|Logica|Resistenza|Vigilanza)/);
   return m?{ab:ABK2[m[1]],def:ABK2[m[2]],name:f.p[1]}:null; }
 function pgMoves(c){ if(!c) return []; return (c.powers||[]).map(p=>{ const f=findPow(p.set,p.en); const it=f?f.p[1]:p.en; return {en:p.en,it,nick:p.nick||'',label:p.nick||it}; }); }
+function fightResort(){ const f=live.fight; if(!f||!f.order.length) return; const curKey=(f.order[f.turn]||{}).key; f.order.sort((x,y)=>((y.init??-99)-(x.init??-99))||((y.fant?1:0)-(x.fant?1:0))); const i=f.order.findIndex(o=>o.key===curKey); if(i>=0) f.turn=i; }
+function fightStarted(){ const f=live.fight; return !!(f&&(f.log||[]).some(l=>/Ordine di iniziativa pronto|Round bonus|^Round \d/.test(l.t||''))); }
 function hasBonus(){ return !!(live.fight&&live.fight.order.some(o=>o.fant)); }
 function skipThis(o){ const f=live.fight; if(f.round===0&&!o.fant) return true; if(f.skipDown){ const p=part(o.key); if(p&&p.hp<=0) return true; } return false; }
 function onNewRound(){ const f=live.fight; logF('Round '+f.round+'.'); (live.counters||[]).forEach(c=>{ if(c.type==='round'&&+c.value>0){ c.value=+c.value-1; if(c.value===0) logF((c.label||'Contatore')+': tempo scaduto!'); } }); }
@@ -3424,7 +3426,7 @@ document.addEventListener('change',e=>{
   else if(t.id==='aTo'){ atk.to=t.value; atk.dmg=''; renderRegia(); }
   else if(t.id==='aPw'){ atk.pw=t.value; const A=part(atk.from); const x=atk.pw&&A&&A.kind==='pg'?pwAtk(store.chars.find(c=>c.id===A.key.slice(3)),atk.pw):null; if(x){ atk.ab=x.ab; atk.defK=x.def; atk.defN=x.name; } else { atk.defK=''; atk.defN=''; } atk.dmg=''; atk._auto=null; renderRegia(); }
   else if(t.id==='aFx'){ atk.fx=t.checked; }
-  else if(t.dataset.init){ const o=live.fight.order.find(x=>x.key===t.dataset.init); if(o){ o.init=t.value===''?null:+t.value; saveLive(); } }
+  else if(t.dataset.init){ const o=live.fight.order.find(x=>x.key===t.dataset.init); if(o){ o.init=t.value===''?null:+t.value; if(fightStarted()&&o.init!=null){ fightResort(); renderRegia(); } saveLive(); } }
   else if(t.dataset.fant){ const o=live.fight.order.find(x=>x.key===t.dataset.fant); if(o){ o.fant=t.checked; saveLive(); } }
   else if(t.dataset.qts){ const q=qtS(), ev=q.ev; if(ev>=QT_EV.length) return; qtSet(t.dataset.qts,ev,t.value===''?null:+t.value); saveLive(); }
   else if(t.dataset.qtf){ const q=qtS(), ev=q.ev; if(ev>=QT_EV.length) return; const k=t.dataset.qtf; qtSet(k,ev,((q.sc[k]||[])[ev]),t.checked); if(t.checked){ const p=qtParts().find(x=>x.key===k); if(p) qtBurst(p,ev); } saveLive(); renderRegia(); }
@@ -3522,13 +3524,13 @@ document.addEventListener('click',async e=>{
     const same=R.draftEn.filter(x=>x.png===p.id).length;
     for(let i=0;i<n;i++) R.draftEn.push({k:rid()+i,png:p.id,name:p.name+(n>1||same?' '+(same+i+1):''),hp:p.hpMax,hpMax:p.hpMax,fc:p.fcMax||0,fcMax:p.fcMax||0,conds:[]});
     renderRegia(); }
-  else if(a==='resort'){ const f=live.fight; if(!f) return; const curKey=(f.order[f.turn]||{}).key; f.order.sort((x,y)=>((y.init??-99)-(x.init??-99))||((y.fant?1:0)-(x.fant?1:0))); const i=f.order.findIndex(o=>o.key===curKey); if(i>=0) f.turn=i; logF('Ordine di iniziativa aggiornato.'); saveLive(); renderRegia(); }
+  else if(a==='resort'){ if(!live.fight) return; fightResort(); logF('Ordine di iniziativa aggiornato.'); saveLive(); renderRegia(); }
   else if(a==='addmid'){ const f=live.fight; if(!f) return; const v=(document.getElementById('fMid')||{}).value||''; const n=Math.max(1,Math.min(12,+(document.getElementById('fMidQty')||{}).value||1));
     const added=[];
     if(v.startsWith('pg:')){ if(!f.order.some(o=>o.key===v)){ f.order.push({key:v,init:null,fant:false}); const c=store.chars.find(x=>'pg:'+x.id===v); added.push((c&&(c.name||c.hero))||'PG'); } }
     else if(v.startsWith('png:')){ const p=pngOf(v.slice(4)); if(!p) return; f.enemies=f.enemies||[]; const same=f.enemies.filter(x=>x.png===p.id).length;
-      for(let i=0;i<n;i++){ const e={k:rid()+i,png:p.id,name:p.name+(n>1||same?' '+(same+i+1):''),hp:p.hpMax,hpMax:p.hpMax,fc:p.fcMax||0,fcMax:p.fcMax||0,conds:[]}; f.enemies.push(e); f.order.push({key:'en:'+e.k,init:null,fant:false}); added.push(e.name); } }
-    if(added.length){ logF('Entra nel fight: '+added.join(', ')+'.'); saveLive(); toast('Aggiunto: inserisci l\'iniziativa e premi Ordina, oppure agirà per ultimo'); } renderRegia(); }
+      for(let i=0;i<n;i++){ const e={k:rid()+i,png:p.id,name:p.name+(n>1||same?' '+(same+i+1):''),hp:p.hpMax,hpMax:p.hpMax,fc:p.fcMax||0,fcMax:p.fcMax||0,conds:[]}; f.enemies.push(e); const md=d6(), ini=d6()+d6()+md+(+((p.ab||{}).V)||0); f.order.push({key:'en:'+e.k,init:ini,fant:false}); added.push(e.name+' (iniziativa '+ini+(md===1?', Fantastico':'')+')'); } if(fightStarted()) fightResort(); }
+    if(added.length){ logF('Entra nel fight: '+added.join(', ')+'.'); saveLive(); toast(v.startsWith('pg:')?'Aggiunto in fondo: scrivi la sua iniziativa e si mette al suo posto':'Aggiunto: iniziativa tirata, è già al suo posto'); } renderRegia(); }
   else if(a==='rmdraft'){ R.draftEn.splice(+b.dataset.i,1); renderRegia(); }
   else if(a==='startfight'){
     const pcs=$$('[data-fpg]').filter(x=>x.checked).map(x=>'pg:'+x.dataset.fpg);
