@@ -1479,7 +1479,7 @@ body.tvmode #viewSchermo{position:fixed;inset:0;transform:scale(calc(1 - var(--t
 <div id="viewRegia" hidden>
   <div class="wrap rg-wrap">
     <div class="vnav-slot"></div>
-    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 21/12 · 19:46</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
+    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 21/12 · 21:34</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
     <div id="rgBody"></div>
   </div>
 </div>
@@ -4341,7 +4341,7 @@ function syncMap(el,tv){
   });
   box.querySelectorAll('.mp-tok').forEach(d=>{ if(!keep.has(d.dataset.tid)) d.remove(); });
   const p=m.ping; if(p&&p.at&&el._ping!==p.at){ el._ping=p.at; if(Date.now()-p.at<5000){ const s=document.createElement('i'); s.className='mp-ping'; s.style.left=(p.x*100)+'%'; s.style.top=(p.y*100)+'%'; el.querySelector('.mp-pings').appendChild(s); setTimeout(()=>s.remove(),2300); } }
-  if((R.owner||R.local)&&!R.drag&&fogReveal(m)){ clearTimeout(R._fogT); R._fogT=setTimeout(()=>saveLive(),300); }
+  if(!tv&&R.view==='regia'&&(R.owner||R.local)&&!R.drag&&fogReveal(m)){ clearTimeout(R._fogT); R._fogT=setTimeout(()=>saveLive(),300); }
   syncFog(el,tv,cols,rows);
   syncMapFx(el,tv,cols,rows,id=>box.querySelector(`.mp-tok[data-tid="${id}"]`));
   if(tv){ const tb=el.parentNode&&el.parentNode.querySelector('.mp-turn'); if(tb){ const P=cur?part(cur):null; const mv=el._mv;
