@@ -1544,7 +1544,7 @@ body.tvmode #viewSchermo{position:fixed;inset:0;transform:scale(calc(1 - var(--t
 <div id="viewRegia" hidden>
   <div class="wrap rg-wrap">
     <div class="vnav-slot"></div>
-    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 22/12 · 12:38</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
+    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 22/12 · 12:40</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
     <div id="rgBody"></div>
   </div>
 </div>
@@ -4509,7 +4509,7 @@ function mapSectionHtml(){
     <div id="rgMapSlot" class="mp-slot${(R.fogBrush&&fogOn(m))||R.wallTool?' brushing':''}"></div>
     <p class="hint" style="margin:6px 0 0${live.fight?';display:none':''}">${fogOn(m)?'Nebbia attiva: i PG vedono quello che i muri non coprono; dove sono già passati resta in penombra. Sulla TV i nemici si vedono solo se un PG li ha in vista. Tocca il pallino di una porta per aprirla o chiuderla. ':''}${R.wallTool==='stair'?'Trascina un rettangolo sopra la scala, poi scrivi la lettera (A, B…) e il piano: le scale con la stessa lettera sono collegate. ':R.wallTool?'Disegna trascinando da un punto all\'altro: i muri si agganciano a metà casella. Con la gomma tocchi un muro o una scala per toglierli. Ripremi lo strumento per uscire. ':''}Trascina le pedine: sulla TV scorrono fino alla nuova casella. Tocca una pedina per le opzioni; se è su una scala compare il menu per cambiare piano. Doppio tocco su un punto vuoto: un segnale lampeggia sulla TV.</p>
     ${si?`<div class="rg-row mp-selbar" style="align-items:center"><b>${esc(si.name)}</b><span class="hint" style="margin:0">Grandezza</span>${[1,2,3,4].map(n=>`<button class="btn sm${(+sel.s||1)===n?' primary':''}" data-rg="mpsize" data-v="${n}">${n}×${n}</button>`).join('')}
-      ${(()=>{ const D=stairDest(m,sel); if(!D||!D.out.length) return ''; return `<span class="mp-stairbar">Scala ${esc(D.st.k)} →${D.out.map((d,i)=>`<button class="btn sm primary" data-rg="mpstair" data-v="${i}">${esc(d.name)}</button>`).join('')}</span>`; })()}<button class="btn sm" data-rg="mphide">${sel.hid?'Mostra ai giocatori':'Nascondi ai giocatori'}</button><button class="btn sm ghost" data-rg="mpdel">Togli dal tavolo</button><button class="btn sm ghost" data-rg="mpdesel">Chiudi</button></div>`:''}
+      ${(()=>{ const D=stairDest(m,sel); if(!D||!D.out.length) return ''; return `<span class="mp-stairbar">Scala ${esc(D.st.k)} →${D.out.map((d,i)=>`<button class="btn sm primary" data-rg="mpstair" data-v="${i}">${esc(d.name)}</button>`).join('')}</span>`; })()}${(()=>{ const k=mapKey(m), L=lvlOf(k); if(!L) return ''; return `<span class="mp-stairbar">Porta al piano:${lvlScenes(L.g).filter(sc=>sc.id!==k).map(sc=>`<button class="btn sm" data-rg="mptolvl" data-v="${esc(sc.id)}">${esc(sc.lvl.name||sc.title)}</button>`).join('')}</span>`; })()}<button class="btn sm" data-rg="mphide">${sel.hid?'Mostra ai giocatori':'Nascondi ai giocatori'}</button><button class="btn sm ghost" data-rg="mpdel">Togli dal tavolo</button><button class="btn sm ghost" data-rg="mpdesel">Chiudi</button></div>`:''}
     <div class="rg-sub">Aggiungi pedine</div>
     <div class="rg-row">${missPg.length?`<button class="btn sm primary" data-rg="mpallpg">Tutti i PG</button>${missPg.map(c=>`<button class="btn sm" data-rg="mpaddpg" data-id="${esc(c.id)}">+ ${esc(String(c.name||c.hero||'PG').split(/\s+/)[0])}</button>`).join('')}`:'<span class="hint" style="margin:0">Tutti i PG sono sul tavolo.</span>'}</div>
     <div class="rg-row"><select id="mpPng" aria-label="PNG o nemico da aggiungere">${foldersAll().map(fo=>{ const L=R.pngs.filter(p=>folderOf(p)===fo); return L.length?`<optgroup label="${esc(fo)}">${L.map(p=>opt(p.id,p.name||p.hero||'PNG','')).join('')}</optgroup>`:''; }).join('')}</select><button class="btn sm" data-rg="mpaddpng">+ Aggiungi</button>
@@ -4531,6 +4531,7 @@ document.addEventListener('click',e=>{
   else if(a==='mpaddfoes'){ (live.fight.enemies||[]).forEach(en=>{ if(!m.tokens.some(t=>t.ek===en.k)) mapAdd('png:'+en.png,{ek:en.k}); }); }
   else if(a==='mpwall'){ R.wallTool=R.wallTool===b.dataset.v?'':b.dataset.v; R.fogBrush=''; renderRegia(); return; }
   else if(a==='mpstair'){ const t=m.tokens.find(x=>x.id===R.mapSel), D=t&&stairDest(m,t), d=D&&D.out[+b.dataset.v]; if(t&&d) stairGo(m,t,d); }
+  else if(a==='mptolvl'&&sel){ const x=+sel.x, y=+sel.y; sel.bg=b.dataset.v; mapGo(m,b.dataset.v); sel.x=-99; sel.y=-99; const p=mapFree(+sel.s||1,x,y); sel.x=p.x; sel.y=p.y; sel.jump=Date.now(); fogReveal(m); }
   else if(a==='mplvl'){ mapGo(m,b.dataset.v); R.mapSel=''; fogReveal(m); }
   else if(a==='mpwallclr'){ if(!confirm('Cancello tutti i muri e le porte di questa mappa?')) return; wallsOf(m).length=0; R._vis=null; }
   else if(a==='mpfogb'){ R.fogBrush=R.fogBrush===b.dataset.v?'':b.dataset.v; R.wallTool=''; renderRegia(); return; }
