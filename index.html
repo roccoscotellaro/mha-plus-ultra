@@ -495,7 +495,41 @@ body.locked #profile input,body.locked #profile textarea{pointer-events:none}
 .rg-hp span.z{color:var(--red)}
 .rg-hp small{color:var(--muted);font-size:12px}
 .rg-q{display:flex;gap:4px}
-.rg-cd{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px}
+.rg-cd{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.rg-cd .btn.sm{padding:1px 8px;font-size:12px}
+/* regia in combattimento: barra del turno, scrivania mappa+fight, il resto piegato */
+.rg-onair.calm{position:static}
+.rg-turnbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:16;background:var(--banner);color:var(--banner-fg);border:3px solid var(--edge);box-shadow:var(--hard);padding:8px 10px;margin-bottom:14px}
+.rg-tb-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.rg-tb-rd{font-family:var(--f-display);font-size:22px;letter-spacing:.04em;white-space:nowrap}
+.rg-tb-cur{display:flex;align-items:center;gap:10px;flex:1 1 240px;min-width:0;border-left:6px solid var(--pc);padding-left:10px}
+.rg-tb-cur img{width:46px;height:46px;object-fit:cover;border:2px solid var(--pc);background:#000}
+.rg-tb-cur div{display:flex;flex-direction:column;min-width:0}
+.rg-tb-cur small{font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.8}
+.rg-tb-cur b{font-family:var(--f-display);font-weight:400;font-size:26px;line-height:1;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rg-tb-cur span{font-size:12.5px;opacity:.9}
+.rg-tb-acts{display:flex;gap:8px;align-items:center;margin-left:auto}
+.rg-tb-ord{list-style:none;margin:8px 0 0;padding:0 0 2px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:thin}
+.rg-tb-ord li{flex:none}
+.rg-tb-ord button{display:flex;align-items:center;gap:6px;border:2px solid rgba(255,255,255,.25);background:rgba(0,0,0,.25);color:inherit;padding:3px 8px 3px 3px;cursor:pointer;font:inherit;text-align:left}
+.rg-tb-ord img,.rg-tb-ord i{width:30px;height:30px;object-fit:cover;border-left:4px solid var(--pc);background:#000;font-style:normal;display:grid;place-items:center;font-weight:700}
+.rg-tb-ord b{font-size:13px;display:block;line-height:1.1}
+.rg-tb-ord small{font-size:11px;opacity:.8;display:block}
+.rg-tb-ord .cur button{border-color:#ffe100;background:#ffe100;color:#111}
+.rg-tb-ord .down button{opacity:.45;text-decoration:line-through}
+.rg-tb-ord .num{font-family:var(--f-display);font-size:15px;opacity:.7;min-width:14px;text-align:center}
+.rg-desk{display:grid;gap:16px;align-items:start;margin-bottom:16px}
+.rg-desk>section{margin:0}
+@media (min-width:1150px){.rg-desk{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)}.rg-desk .rg-fcols{grid-template-columns:1fr}}
+.rg-more{border:2px dashed var(--line);padding:6px 10px;margin:8px 0 16px}
+.rg-more>summary{cursor:pointer;font-weight:600;padding:6px 0}
+.mp-tools>summary{cursor:pointer;font-size:13px;color:var(--muted);padding:4px 0}
+.mp-lvls{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:6px 0}
+.mp-lvls .btn small{opacity:.75;margin-left:4px}
+.mp-stairpop{position:absolute;z-index:60;transform:translate(-50%,calc(-100% - 6px));background:#111;color:#fff;border:2px solid #ffe100;padding:6px;display:flex;gap:6px;align-items:center;flex-wrap:nowrap;box-shadow:3px 3px 0 #000;font-size:13px;white-space:nowrap}
+.mp-stairpop b{color:#ffe100;margin-right:2px}
+.mp-stairpop .btn:not(.primary){background:#2a2f3d;color:#fff;border-color:#666}
+.mp-stairpop.below{transform:translate(-50%,6px)}
 .cchip{border:1px solid var(--line);background:var(--paper);border-radius:999px;font-size:11.5px;padding:1px 8px;cursor:pointer;color:var(--muted)}
 .cchip[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
 .rg-amt{display:flex;gap:6px;align-items:center;font-size:13px;margin-top:8px}
@@ -1085,8 +1119,34 @@ body.tvmode #viewSchermo{position:fixed;inset:0;transform:scale(calc(1 - var(--t
 @keyframes papAway{to{transform:translateY(-115vh) rotate(-4deg)}}
 .tv-adm .adm-crest,.tv-adm .adm-k{animation-fill-mode:both}
 /* ===== Tavolo da gioco: mappa con pedine ===== */
-.tv-map{position:absolute;inset:0;background:#07090f;display:grid;place-items:center;overflow:hidden}
-.tv-map .mp-board{width:min(100%,calc(100vh * 16 / 9));height:auto}
+.tv-map{position:absolute;inset:0;background:#07090f;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;--hudh:0vh}
+.tv-map.hud{--hudh:13vh}
+.tv-map .mp-board{width:min(100%,calc((100vh - var(--hudh)) * 16 / 9));height:auto;flex:none}
+.tv-map .mp-hud{flex:none;width:100%;height:var(--hudh);display:flex;align-items:center;gap:1.2vw;padding:0 1.4vw;box-sizing:border-box;background:linear-gradient(#000,#07090f);overflow:hidden}
+.tv-map:not(.hud) .mp-hud{display:none}
+.mp-hud .hud-rd{font-family:var(--f-display);font-size:2.4vw;color:#fff;letter-spacing:.04em;white-space:nowrap;line-height:1}
+.mp-hud .hud-rd small{display:block;font-size:1vw;color:var(--tvy);letter-spacing:.14em}
+.mp-hud ol{list-style:none;margin:0;padding:0;display:flex;align-items:flex-end;gap:.6vw;flex:1;min-width:0;overflow:hidden}
+.mp-hud li{flex:none;position:relative;display:flex;flex-direction:column;align-items:center;width:5.2vw;transition:width .3s}
+.mp-hud li .ph{width:4.4vw;height:4.4vw;border:.25vw solid var(--pc);background:#1a2135 center/cover no-repeat;display:grid;place-items:center;color:#fff;font-family:var(--f-display);font-size:2vw}
+.mp-hud li b{font-size:.95vw;color:#fff;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.3vh;font-weight:600}
+.mp-hud li.cur{width:7vw}
+.mp-hud li.cur .ph{width:5.4vw;height:5.4vw;border-color:#ffe100;box-shadow:0 0 1.2vw rgba(255,225,0,.7)}
+.mp-hud li.cur b{color:#ffe100;font-size:1.2vw}
+.mp-hud li.cur::before{content:"TOCCA A";position:absolute;top:.3vh;left:50%;transform:translateX(-50%);z-index:1;background:#ffe100;color:#000;font-size:.75vw;font-weight:700;letter-spacing:.1em;padding:0 .4vw;white-space:nowrap}
+.mp-hud .hud-cnt{display:flex;gap:.8vw;justify-content:flex-end}
+.mp-hud .hud-cnt div{border:.18vw solid var(--tvy);padding:.2vh .7vw;text-align:right;background:#07090f}
+.mp-hud .hud-cnt div.zero{border-color:var(--tvr)}
+.mp-hud .hud-cnt span{display:block;font-size:.75vw;letter-spacing:.08em;text-transform:uppercase;color:var(--tvmut)}
+.mp-hud .hud-cnt b{font-family:var(--f-display);font-weight:400;font-size:1.8vw;line-height:1;color:var(--tvy)}
+.mp-hud .hud-cnt b small{font-size:.5em;color:#fff}
+.mp-hud li.down{opacity:.35;filter:grayscale(1)}
+.mp-hud li.foe .ph{border-radius:0;border-style:dashed}
+.mp-hud li.unk .ph{background:#1a2135}
+.mp-hud .hud-side{flex:0 1 30vw;min-width:0;display:flex;flex-direction:column;gap:.6vh;align-items:flex-end}
+.mp-hud .hud-mv{font-family:var(--f-display);font-size:1.6vw;color:#fff;letter-spacing:.04em;white-space:nowrap}
+.mp-hud .hud-mv em{font-style:normal;color:var(--tvy)}
+.mp-hud .hud-log{font-size:1.05vw;line-height:1.25;color:#cfd6e6;text-align:right;max-width:30vw;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .mp-board{position:relative;aspect-ratio:16/9;width:100%;overflow:hidden;background:#11172a;container-type:inline-size;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .mp-bg{position:absolute;inset:0;background:center/cover no-repeat}
 .mp-board.nobg .mp-bg{background:radial-gradient(circle at 50% 40%,#1d2a52,#0a0f1e 75%)}
@@ -1484,7 +1544,7 @@ body.tvmode #viewSchermo{position:fixed;inset:0;transform:scale(calc(1 - var(--t
 <div id="viewRegia" hidden>
   <div class="wrap rg-wrap">
     <div class="vnav-slot"></div>
-    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 21/12 · 22:35</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
+    <div class="classbar"><div><h1>Regia <em>del master</em> <small style="font-size:12px;color:var(--muted);font-family:var(--f-body)">versione 22/12 · 12:38</small></h1><p>Da qui decidi cosa compare sulla TV. Apri la sezione Schermo sul PC collegato alla TV con il tuo account.</p></div></div>
     <div id="rgBody"></div>
   </div>
 </div>
@@ -3136,6 +3196,7 @@ function renderRegia(){
   let h=`<div class="rg-onair"><div><span class="lab">In onda sullo schermo</span><b>${esc({nero:'Schermata del titolo',scena:'Scena: '+((sc&&sc.title)||'nessuna'),personaggio:'Personaggio: '+(showP||'nessuno'),mappa:'Tavolo da gioco',fight:'Fight'+(live.fight?' · '+roundLbl(live.fight).toLowerCase():''),episodio:'Titolo episodio '+((ep&&ep.num)||''),recap:'Riassunto episodio '+((ep&&ep.num)||''),anteprima:'Anteprima del prossimo episodio',indizio:'Indizio: '+((cl&&cl.title)||''),tg:'Telegiornale',esame:'Risultati dell\'esame',test:'Test dei Quirk',yt:'HeroTube',squadre:'Sorteggio squadre',classifica:'Classifica degli eroi',ammessi:'Ammessi alla 1-A'}[live.mode]||'')}</b></div>
     <div class="rg-modes">${modes.map(([m,l])=>`<button class="btn sm${live.mode===m?' primary':''}" data-rg="mode" data-v="${m}"${m==='fight'&&!live.fight?' disabled':''}>${l}</button>`).join('')}</div>
     <div class="rg-row" style="margin-top:6px;align-items:center"><span class="hint" style="margin:0">Margine TV (se taglia i bordi):</span><button class="btn sm" data-rg="safe" data-d="-1" aria-label="Riduci margine">−</button><b>${+live.safe||0}%</b><button class="btn sm" data-rg="safe" data-d="1" aria-label="Aumenta margine">+</button></div>${rcStepBar()}</div>`;
+  const H0=live.fight?h.replace('class="rg-onair"','class="rg-onair calm"'):h; h='';
   // musica
   const tr=R.tracks;
   h+=`<section class="rg-box"><div class="rg-h"><h3>Musica</h3><span class="hint" style="margin:0">I brani si caricano dallo Schermo, sul dispositivo collegato alla TV.</span></div>
@@ -3147,7 +3208,7 @@ function renderRegia(){
     <label class="rg-vol">Volume <input type="range" id="rgVol" min="0" max="1" step="0.05" value="${live.music.vol}"></label>
     <label class="rg-chk"><input type="checkbox" id="rgAuto"${live.music.auto?' checked':''}> Cambia da sola con scene e fight</label><span class="hint" style="margin:0;flex-basis:100%">Senza "Ripeti", a fine brano parte il successivo della stessa atmosfera. I pulsanti Atmosfera tolgono "Ripeti" da soli.</span>`:'<p class="hint" style="margin:0">Nessun brano ancora: apri la sezione Schermo sul PC della TV e carica gli mp3 da lì.</p>'}</div></section>`;
   // tavolo da gioco
-  h+=mapSectionHtml();
+  const MAPH=mapSectionHtml(); if(!live.fight) h+=MAPH;
   // contatori
   const cs=live.counters||[];
   h+=`<section class="rg-box"><div class="rg-h"><h3>Contatori</h3><span class="hint" style="margin:0">In round scendono da soli a ogni nuovo round del fight.</span></div>
@@ -3214,9 +3275,11 @@ function renderRegia(){
     <div class="rg-sub">Giocanti</div><div class="rg-chips">${store.chars.map(c=>`<button class="rg-pc${live.show&&live.show.t==='pg'&&live.show.id===c.id&&live.mode==='personaggio'?' on':''}" style="--pc:${esc(c.color||'#2a9d8f')}" data-rg="showpg" data-id="${esc(c.id)}">${portraitOf(c)?`<img src="${esc(portraitOf(c))}" alt="">`:''}<span>${esc(c.name||c.hero||'PG')}</span></button>`).join('')}</div>${pgLookBar()}
     <div class="rg-sub">PNG e nemici</div>${pngFoldersHtml()}</section>`;
   // editor
-  if(edit) h+=editorHtml();
+  const EH=edit?editorHtml():'';
   // fight
-  h+=fightHtml();
+  const FH=fightHtml();
+  if(live.fight) h=H0+turnBarHtml()+`<div class="rg-desk">${MAPH}${FH}</div>${EH}<details class="rg-more"${R.moreOpen?' open':''}><summary>Altri strumenti di regia (musica, contatori, episodi, scene, personaggi…)</summary>${h}</details>`;
+  else h=H0+h+EH+FH;
   $('#rgBody').innerHTML=h;
   const slot=$('#rgMapSlot'); if(slot){ slot.appendChild(rgMapEl()); syncMap(R.mapEl,false); }
 }
@@ -3325,6 +3388,15 @@ function editorHtml(){
     </div>
     <div class="rg-acts"><button class="btn primary" data-rg="saveedit">Salva PNG</button>${o._new?'':`<button class="btn ghost" data-rg="deledit">Elimina</button>`}</div></section>`;
 }
+function turnBarHtml(){
+  const f=live.fight; const cur=part((f.order[f.turn]||{}).key);
+  const parts=f.order.map((o,i)=>({o,i,p:part(o.key)})).filter(x=>x.p);
+  return `<div class="rg-turnbar"><div class="rg-tb-top"><span class="rg-tb-rd">${esc(roundLbl(f))}</span><button class="btn sm" data-rg="prev" aria-label="Turno precedente">◀</button>
+    <div class="rg-tb-cur" style="--pc:${esc(cur?cur.color:'#888')}">${cur&&cur.img?`<img src="${esc(cur.img)}" alt="">`:''}<div><small>Tocca a</small><b>${cur?esc(cur.name):'—'}</b>${cur?`<span>Salute ${cur.hp}/${cur.hpMax} · Conc. ${cur.fc}/${cur.fcMax}${cur.conds.length?' · '+cur.conds.map(esc).join(', '):''}</span>`:''}</div></div>
+    <button class="btn primary" data-rg="next">Turno successivo ▶</button>
+    <span class="rg-tb-acts"><label class="rg-chk"><input type="checkbox" id="rgSkip"${f.skipDown?' checked':''}> Salta chi è a terra</label><button class="btn sm ghost" data-rg="endfight">Termina il fight</button></span></div>
+    <ol class="rg-tb-ord">${parts.map(({o,i,p})=>`<li class="${i===f.turn?'cur':''}${p.hp<=0?' down':''}" style="--pc:${esc(p.color||'#5b6478')}"><button data-rg="goturn" data-i="${i}" title="Passa il turno a ${esc(p.name)}"><span class="num">${i+1}</span>${p.img?`<img src="${esc(p.img)}" alt="">`:`<i>${esc(String(p.short||'?')[0])}</i>`}<span><b>${esc(p.short)}</b><small>Iniz. ${o.init??'–'} · ${p.hp}/${p.hpMax}</small></span></button></li>`).join('')}</ol></div>`;
+}
 function fightHtml(){
   const f=live.fight;
   if(!f){
@@ -3349,7 +3421,7 @@ function fightHtml(){
     if(!isNaN(die)){ let dmg=die*m+(+A.ab[atk.ab]||0); if(fant) dmg*=2; dmg=Math.max(0,dmg); calc=`${fant?'Fantastico! ':''}${die} × ${m}${dr?` (×${A.mult[atk.ab]} − ${dr} di riduzione)`:''} + ${A.ab[atk.ab]||0}${fant?' × 2':''} = <b>${dmg}</b>`; if(atk.dmg==='') atk._auto=dmg; }
   }
   const dmgVal=atk.dmg!==''?atk.dmg:(atk._auto!=null&&hit?atk._auto:'');
-  return `<section class="rg-box rg-fight"><div class="rg-h"><h3>Fight · ${roundLbl(f)}</h3><div class="rg-acts"><label class="rg-chk"><input type="checkbox" id="rgSkip"${f.skipDown?' checked':''}> Salta chi è a terra</label><button class="btn sm" data-rg="prev">◀ Turno precedente</button><button class="btn sm primary" data-rg="next">Turno successivo ▶</button><button class="btn sm ghost" data-rg="endfight">Termina il fight</button></div></div>
+  return `<section class="rg-box rg-fight"><div class="rg-h"><h3>Fight · ${roundLbl(f)}</h3><span class="hint" style="margin:0">Turni e iniziativa nella barra in alto.</span></div>
     <div class="rg-fcols">
       <div>
         <div class="rg-sub">Ordine di iniziativa <button class="btn sm ghost" data-rg="rollinit">Tira per i PNG</button> <button class="btn sm ghost" data-rg="sortinit">Ordina</button></div>
@@ -3358,7 +3430,7 @@ function fightHtml(){
           <span class="rg-nm"><b>${esc(p.name)}</b><small>Dif. M ${p.def.M} · A ${p.def.A} · V ${p.def.V} · L ${p.def.L}${p.dr?' · RD '+p.dr:''}</small></span>
           <span class="rg-hp"><span class="${p.hp<=0?'z':''}">${p.hp}/${p.hpMax}</span><small>Conc ${p.fc}/${p.fcMax}</small></span>
           <span class="rg-q"><button class="btn sm" data-rg="hp" data-k="${esc(o.key)}" data-d="-1" aria-label="Togli Salute a ${esc(p.name)}">−</button><button class="btn sm" data-rg="hp" data-k="${esc(o.key)}" data-d="1" aria-label="Aggiungi Salute a ${esc(p.name)}">+</button></span>
-          <span class="rg-cd">${CONDL.map(c=>`<button class="cchip" aria-pressed="${p.conds.includes(c)}" data-rg="cond" data-k="${esc(o.key)}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}</span>
+          <span class="rg-cd">${(R.condOpen===o.key?CONDL:p.conds).map(c=>`<button class="cchip" aria-pressed="${p.conds.includes(c)}" data-rg="cond" data-k="${esc(o.key)}" data-c="${esc(c)}">${esc(c)}</button>`).join('')}<button class="btn sm ghost" data-rg="condtog" data-k="${esc(o.key)}">${R.condOpen===o.key?'Fatto':'+ Condizione'}</button></span>
         </li>`).join('')}</ol>${(()=>{ const inF=new Set(f.order.map(o=>o.key)); const pgs=store.chars.filter(c=>!inF.has('pg:'+c.id)); const foes=R.pngs.filter(p=>p.hpMax>0);
           if(!pgs.length&&!foes.length) return '';
           return `<div class="rg-row rg-addmid"><select id="fMid" aria-label="Personaggio da aggiungere al fight">${pgs.length?`<optgroup label="PG">${pgs.map(c=>opt('pg:'+c.id,c.name||c.hero||'PG','')).join('')}</optgroup>`:''}${[...new Set(foes.map(folderOf))].sort().map(fd=>`<optgroup label="${esc(fd)}">${foes.filter(p=>folderOf(p)===fd).map(p=>opt('png:'+p.id,p.name,'')).join('')}</optgroup>`).join('')}</select><label>Quanti <input id="fMidQty" type="number" min="1" max="12" value="1"></label><button class="btn sm" data-rg="addmid">Aggiungi al fight</button><button class="btn sm ghost" data-rg="resort" title="Rimette tutti in ordine di iniziativa senza ricominciare il round">Riordina senza ricominciare</button></div>`; })()}
@@ -3543,9 +3615,11 @@ document.addEventListener('click',async e=>{
   else if(a==='endfight'){ if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='Sì, termina'; return; } live.fight=null; live.aim=null; if(live.mode!=='mappa') live.mode=live.sceneId?'scena':'nero'; autoMusic('scena'); saveLive(); }
   else if(a==='rollinit'){ live.fight.order.forEach(o=>{ if(o.key.startsWith('en:')&&o.init==null){ const p=part(o.key); const md=d6(); o.init=d6()+d6()+md+(+p.ab.V||0); o.fant=md===1; } }); saveLive(); }
   else if(a==='sortinit'){ const f=live.fight; f.order.sort((x,y)=>((y.init??-99)-(x.init??-99))||((y.fant?1:0)-(x.fant?1:0))); f.round=hasBonus()?0:1; f.turn=-1; advance(1); logF(hasBonus()?'Round bonus: agisce solo chi ha fatto Fantastico all\'iniziativa.':'Ordine di iniziativa pronto.'); const p=part(f.order[f.turn].key); atk={from:p?p.key:'',to:'',ab:'M',roll:'',md:'',pool:'hp',dmg:''}; saveLive(); }
-  else if(a==='next'||a==='prev'){ const f=live.fight; if(!f.order.length) return; advance(a==='next'?1:-1); const p=part(f.order[f.turn].key); atk={from:p?p.key:'',to:'',ab:'M',roll:'',md:'',pool:'hp',dmg:'',pw:'',fx:true}; saveLive(); }
+  else if(a==='next'||a==='prev'){ const f=live.fight; if(!f.order.length) return; advance(a==='next'?1:-1); followTurn(); const p=part(f.order[f.turn].key); atk={from:p?p.key:'',to:'',ab:'M',roll:'',md:'',pool:'hp',dmg:'',pw:'',fx:true}; saveLive(); }
   else if(a==='hp'){ const p=part(b.dataset.k); if(!p) return; setPool(p.key,'hp',p.hp+(+b.dataset.d)*(R.amt||5)); }
   else if(a==='cond'){ toggleCond(b.dataset.k,b.dataset.c); }
+  else if(a==='condtog'){ R.condOpen=R.condOpen===b.dataset.k?'':b.dataset.k; renderRegia(); }
+  else if(a==='goturn'){ const f=live.fight; const i=+b.dataset.i; if(!f||!f.order[i]) return; f.turn=i; followTurn(); const p=part(f.order[i].key); atk={from:p?p.key:'',to:'',ab:'M',roll:'',md:'',pool:'hp',dmg:'',pw:'',fx:true}; saveLive(); }
   else if(a==='ab'){ atk.ab=b.dataset.v; atk.defK=''; atk.defN=''; atk.pool=(atk.ab==='E'||atk.ab==='L')&&atk.pool==='hp'?atk.pool:atk.pool; atk.dmg=''; atk._auto=null; renderRegia(); }
   else if(a==='pool'){ atk.pool=b.dataset.v; atk.dmg=''; atk._auto=null; renderRegia(); }
   else if(a==='apply'){ const A=part(atk.from), T=part(atk.to); const dmg=Math.max(0,+document.getElementById('aDmg').value||0); if(!A||!T) return;
@@ -3576,7 +3650,7 @@ function renderTV(){
   } else if(live.mode==='scena'){
     h=`<div class="tv-scene${(live.ov||[]).length?' has-ov':''}" style="${bg?`background-image:url('${bg}')`:''}"><div class="tv-cap"><h2>${esc(sc.title||'')}</h2>${sc.sub?`<p>${esc(sc.sub)}</p>`:''}</div></div>`;
   } else if(live.mode==='mappa'){
-    h=`<div class="tv-map"><div class="mp-board">${MAP_SHELL}</div><div class="mp-turn"></div><ul class="mp-log"></ul></div>`;
+    h=`<div class="tv-map"><div class="mp-hud"></div><div class="mp-board">${MAP_SHELL}</div></div>`;
   } else if(live.mode==='personaggio'&&live.show){
     h=live.show.t==='pg'?tvPg(store.chars.find(c=>c.id===live.show.id),live.show.look):tvPng(pngOf(live.show.id),live.show.look);
   } else if(live.mode==='fight'&&live.fight){
@@ -3622,7 +3696,7 @@ function renderTV(){
     h=`<div class="tv-title"><p class="k">In attesa del master</p></div>`;
   }
   const shown=(live.counters||[]).filter(c=>c.show); let hc='';
-  if(shown.length) hc=`<div class="tv-counters${live.mode==='fight'?' f':''}">${shown.map(c=>`<div class="tv-cnt${cZero(c)?' zero':''}"><span>${esc(c.label||'')}</span><b>${cDisp(c)}${c.type==='round'?'<small> round</small>':''}</b></div>`).join('')}</div>`;
+  if(shown.length&&!(live.mode==='mappa'&&live.fight)) hc=`<div class="tv-counters${live.mode==='fight'?' f':''}">${shown.map(c=>`<div class="tv-cnt${cZero(c)?' zero':''}"><span>${esc(c.label||'')}</span><b>${cDisp(c)}${c.type==='round'?'<small> round</small>':''}</b></div>`).join('')}</div>`;
   if(!box.querySelector('#tvCntBox')){ box.innerHTML='<div class="tv-mainw"></div><div id="tvOvBox" class="tv-ov"></div><div id="tvCntBox"></div>'; box._main=null; }
   if(box._main!==h){ box._main=h; box.querySelector('.tv-mainw').innerHTML=h; fitFigs(box); startLogo(box); }
   if(live.mode==='mappa') syncMap(box.querySelector('.tv-map .mp-board'),true);
@@ -4234,6 +4308,17 @@ const MAPDEF=()=>({bg:'',grid:true,cols:24,tokens:[],ping:null});
 function mapS(){ if(!live.map||typeof live.map!=='object') live.map=MAPDEF(); const m=live.map; if(!Array.isArray(m.tokens)) m.tokens=[]; if(!(+m.cols>=8)) m.cols=24; return m; }
 const mapRows=m=>Math.max(5,Math.round((+m.cols||24)*9/16));
 function mapBg(m){ const sc=R.scenes.find(s=>s.id===(m.bg||live.sceneId)); return sc?srcOf(sc.img):''; }
+/* mappe a più livelli: ogni piano è una scena con lvl {g:gruppo,n:ordine,name}; le pedine hanno bg = scena del piano */
+const mapKey=m=>(m||mapS()).bg||live.sceneId||'_';
+const sceneOf=id=>R.scenes.find(s=>s.id===id)||null;
+function lvlOf(id){ const sc=sceneOf(id); return sc&&sc.lvl&&sc.lvl.g?sc.lvl:null; }
+function lvlScenes(g){ return R.scenes.filter(s=>s.lvl&&s.lvl.g===g).sort((a,b)=>(+a.lvl.n||0)-(+b.lvl.n||0)); }
+const tokHere=(m,t)=>!t.bg||t.bg===mapKey(m);
+function mapGo(m,id){ m.bg=id; const sc=sceneOf(id); if(sc&&+sc.cols>=8) m.cols=+sc.cols; R._vis=null; }
+function followTurn(){ const f=live.fight; if(!f||!f.order||!f.order[f.turn]) return; const m=mapS(), key=f.order[f.turn].key; let tok=null;
+  if(key.startsWith('pg:')) tok=m.tokens.find(t=>t.ref===key);
+  else { const cl=new Set(); tok=m.tokens.find(t=>{ const e=mapEnemyOf(t,cl); return e&&('en:'+e.k)===key; }); }
+  if(tok&&!tok.hid&&tok.bg&&tok.bg!==mapKey(m)&&lvlOf(tok.bg)) mapGo(m,tok.bg); }
 const MAP_SHELL='<div class="mp-bg"></div><div class="mp-grid"></div><div class="mp-ranges"></div><div class="mp-toks"></div><svg class="mp-aim" viewBox="0 0 100 100" preserveAspectRatio="none"></svg><span class="mp-aimlbl" hidden></span><div class="mp-fx"></div><div class="mp-pings"></div>';
 function mapEnemyOf(t,claimed){
   claimed=claimed||new Set(); const f=live.fight; if(!f||!t.ref.startsWith('png:')) return null; const pid=t.ref.slice(4); const E=f.enemies||[];
@@ -4254,14 +4339,25 @@ function tokInfo(t,claimed){
 }
 /* ---------- nebbia di esplorazione in stile VTT: muri e porte bloccano la vista, il già esplorato resta in penombra ---------- */
 const FOG_SUB=2;
-function fogS(m){ m=m||mapS(); const n=(+m.cols*FOG_SUB)*(mapRows(m)*FOG_SUB); if(!m.fog||typeof m.fog!=='object') m.fog={on:false,r:12,v:''}; const f=m.fog; if(typeof f.v!=='string'||f.v.length!==n) f.v='0'.repeat(n); if(!(+f.r>=1)) f.r=12; return f; }
+function fogS(m){ m=m||mapS(); const n=(+m.cols*FOG_SUB)*(mapRows(m)*FOG_SUB); if(!m.fog||typeof m.fog!=='object') m.fog={on:false,r:12}; const f=m.fog; if(!(+f.r>=1)) f.r=12;
+  if(!f.vs||typeof f.vs!=='object'||Array.isArray(f.vs)) f.vs={}; const k=mapKey(m);
+  if(typeof f.v==='string'){ if(f.v.length===n&&!f.vs[k]) f.vs[k]=f.v; delete f.v; }
+  if(typeof f.vs[k]!=='string'||f.vs[k].length!==n) f.vs[k]='0'.repeat(n);
+  return {get on(){ return !!f.on; }, set on(x){ f.on=x; }, get r(){ return f.r; }, set r(x){ f.r=x; }, get v(){ return f.vs[k]; }, set v(x){ f.vs[k]=x; }}; }
 function fogOn(m){ m=m||mapS(); return !!(m.fog&&m.fog.on); }
 /* muri della mappa in uso: [x1,y1,x2,y2,tipo] in caselle; tipo 0 muro, 1 porta chiusa, 2 porta aperta */
 function wallsOf(m){ m=m||mapS(); const k=m.bg||live.sceneId||'_'; if(!m.walls||typeof m.walls!=='object'||Array.isArray(m.walls)) m.walls={}; if(!Array.isArray(m.walls[k])) m.walls[k]=[]; return m.walls[k]; }
 /* scale e collegamenti tra piani: {k:lettera, f:nome del piano, x,y,w,h} in caselle */
 function linksOf(m){ m=m||mapS(); const k=m.bg||live.sceneId||'_'; if(!m.links||typeof m.links!=='object'||Array.isArray(m.links)) m.links={}; if(!Array.isArray(m.links[k])) m.links[k]=[]; return m.links[k]; }
+function stairDest(m,t){ const st=stairOf(m,t); if(!st) return null; const k=mapKey(m), L=lvlOf(k), out=[];
+  if(L) lvlScenes(L.g).forEach(sc=>{ if(sc.id===k) return; const ls=(m.links&&m.links[sc.id])||[]; ls.forEach(l=>{ if(l.k===st.k) out.push({sc:sc.id,l,name:sc.lvl.name||sc.title||l.f,up:(+sc.lvl.n||0)>(+L.n||0)}); }); });
+  linksOf(m).forEach(l=>{ if(l!==st&&l.k===st.k) out.push({sc:k,l,name:l.f,up:null}); });
+  if(L) out.sort((a,b)=>Math.abs((+(lvlOf(a.sc)||{}).n||0)-(+L.n||0))-Math.abs((+(lvlOf(b.sc)||{}).n||0)-(+L.n||0)));
+  return {st,out}; }
+function stairPopHtml(D){ return `<b>Scala ${esc(D.st.k)}</b>${D.out.map((d,i)=>`<button class="btn sm primary" data-rg="mpstair" data-v="${i}">${d.up===true?'▲ ':d.up===false?'▼ ':''}${esc(d.name)}</button>`).join('')}<button class="btn sm" data-rg="mpdesel" aria-label="Resta qui">✕</button>`; }
+function stairGo(m,t,d){ if(d.sc!==mapKey(m)){ t.bg=d.sc; mapGo(m,d.sc); } stairMove(m,t,d.l); R._vis=null; fogReveal(m); R.mapSel=t.id; }
 function stairOf(m,t){ const s=+t.s||1, cx=+t.x+s/2, cy=+t.y+s/2; return linksOf(m).find(l=>cx>=l.x&&cx<=l.x+l.w&&cy>=l.y&&cy<=l.y+l.h)||null; }
-function stairMove(m,t,dst){ const s=+t.s||1; const busy=(x,y)=>m.tokens.some(o=>o!==t&&x<+o.x+(+o.s||1)&&x+s>+o.x&&y<+o.y+(+o.s||1)&&y+s>+o.y);
+function stairMove(m,t,dst){ const s=+t.s||1; const busy=(x,y)=>m.tokens.some(o=>o!==t&&tokHere(m,o)&&x<+o.x+(+o.s||1)&&x+s>+o.x&&y<+o.y+(+o.s||1)&&y+s>+o.y);
   let px=Math.floor(dst.x), py=Math.floor(dst.y);
   outer: for(let y=Math.floor(dst.y);y<=Math.ceil(dst.y+dst.h)-s;y++) for(let x=Math.floor(dst.x);x<=Math.ceil(dst.x+dst.w)-s;x++){ if(!busy(x,y)){ px=x; py=y; break outer; } }
   t.x=px; t.y=py; t.jump=Date.now(); }
@@ -4281,10 +4377,11 @@ function inPoly(P,x,y){ let c=false; for(let i=0,j=P.length-1;i<P.length;j=i++){
 /* chi vede: le pedine dei PG (non nascoste) */
 function visionOf(m){
   const cols=+m.cols, rows=mapRows(m), W=wallsOf(m);
-  const key=cols+'|'+rows+'|'+JSON.stringify(W)+'|'+m.tokens.filter(t=>t.ref.startsWith('pg:')).map(t=>t.x+','+t.y+','+(t.s||1)).join(';');
+  const PG=m.tokens.filter(t=>t.ref.startsWith('pg:')&&tokHere(m,t));
+  const key=mapKey(m)+'|'+cols+'|'+rows+'|'+JSON.stringify(W)+'|'+PG.map(t=>t.x+','+t.y+','+(t.s||1)).join(';');
   if(R._vis&&R._vis.key===key) return R._vis.list;
   const S=visSegs(m,cols,rows);
-  const list=m.tokens.filter(t=>t.ref.startsWith('pg:')).map(t=>{ const s=+t.s||1, x=+t.x+s/2, y=+t.y+s/2; return {x,y,poly:visPoly(x,y,S)}; });
+  const list=PG.map(t=>{ const s=+t.s||1, x=+t.x+s/2, y=+t.y+s/2; return {x,y,poly:visPoly(x,y,S)}; });
   R._vis={key,list}; return list;
 }
 function seesPoint(m,x,y){ const r=+fogS(m).r; return visionOf(m).some(v=>Math.hypot(x-v.x,y-v.y)<=r&&inPoly(v.poly,x,y)); }
@@ -4340,7 +4437,7 @@ function syncMap(el,tv){
   const box=el.querySelector('.mp-toks'); const f=live.fight; const cur=f&&f.order&&f.order[f.turn]?f.order[f.turn].key:'';
   const claimed=new Set(), keep=new Set();
   m.tokens.forEach((t,i)=>{
-    if(tv&&t.hid) return; if(tv&&fogOn(m)&&!t.ref.startsWith('pg:')&&!tokSeen(m,t)) return; const inf=tokInfo(t,claimed); if(!inf) return; keep.add(t.id);
+    if(!tokHere(m,t)) return; if(tv&&t.hid) return; if(tv&&fogOn(m)&&!t.ref.startsWith('pg:')&&!tokSeen(m,t)) return; const inf=tokInfo(t,claimed); if(!inf) return; keep.add(t.id);
     let d=box.querySelector(`.mp-tok[data-tid="${t.id}"]`);
     if(!d){ d=document.createElement('div'); d.className='mp-tok pop'; d.dataset.tid=t.id; box.appendChild(d); setTimeout(()=>d.classList.remove('pop'),600); }
     const s=Math.max(1,Math.min(4,+t.s||1)), x=Math.max(0,Math.min(cols-s,+t.x||0)), y=Math.max(0,Math.min(rows-s,+t.y||0));
@@ -4359,19 +4456,30 @@ function syncMap(el,tv){
     d.classList.toggle('sel',!tv&&R.mapSel===t.id);
   });
   box.querySelectorAll('.mp-tok').forEach(d=>{ if(!keep.has(d.dataset.tid)) d.remove(); });
+  if(!tv){ let sp=el.querySelector('.mp-stairpop'); const st=m.tokens.find(t=>t.id===R.mapSel&&tokHere(m,t)); const D=st&&!R.drag?stairDest(m,st):null; const ph=D&&D.out.length?stairPopHtml(D):'';
+    if(!ph){ if(sp) sp.remove(); } else { if(!sp){ sp=document.createElement('div'); sp.className='mp-stairpop'; el.appendChild(sp); } if(sp._h!==ph){ sp._h=ph; sp.innerHTML=ph; } const s=+st.s||1; sp.style.left=((+st.x+s/2)/cols*100)+'%'; const top=+st.y<2; sp.classList.toggle('below',top); sp.style.top=((top?+st.y+s:+st.y)/rows*100)+'%'; } }
   const p=m.ping; if(p&&p.at&&el._ping!==p.at){ el._ping=p.at; if(Date.now()-p.at<5000){ const s=document.createElement('i'); s.className='mp-ping'; s.style.left=(p.x*100)+'%'; s.style.top=(p.y*100)+'%'; el.querySelector('.mp-pings').appendChild(s); setTimeout(()=>s.remove(),2300); } }
   if(!tv&&R.view==='regia'&&(R.owner||R.local)&&!R.drag&&fogReveal(m)){ clearTimeout(R._fogT); R._fogT=setTimeout(()=>saveLive(),300); }
   syncFog(el,tv,cols,rows);
   syncMapFx(el,tv,cols,rows,id=>box.querySelector(`.mp-tok[data-tid="${id}"]`));
-  if(tv){ const tb=el.parentNode&&el.parentNode.querySelector('.mp-turn'); if(tb){ const P=cur?part(cur):null; const mv=el._mv;
-    const mvh=P&&mv?`<div class="mp-mv">Movimento <em>${mv.used}/${mv.run}</em> caselle${mv.modes.length?' · '+mv.modes.map(x=>esc(x[0])+' '+x[1]).join(' · '):''}</div>`:'';
-    const th=P?`<span class="tv-round">${esc(roundLbl(f))}</span><div class="tv-turn" style="--pc:${esc(P.color)}">${P.img?`<img src="${esc(P.img)}" alt="">`:''}<div><span>Tocca a</span><b>${esc(P.short)}!</b></div></div>${mvh}`:''; if(tb._h!==th){ tb._h=th; tb.innerHTML=th; } }
-    const lg=el.parentNode&&el.parentNode.querySelector('.mp-log'); if(lg){ const lh=f?(f.log||[]).slice(0,3).map(l=>`<li>${esc(l.t)}</li>`).join(''):''; if(lg._h!==lh){ lg._h=lh; lg.innerHTML=lh; } } }
+  if(tv){ const wrap=el.parentNode, hud=wrap&&wrap.querySelector('.mp-hud'); if(hud){ const th=f&&f.order&&f.order.length?hudHtml(f,el._mv,m):''; wrap.classList.toggle('hud',!!th); if(hud._h!==th){ hud._h=th; hud.innerHTML=th; } } }
+}
+/* striscia dell'iniziativa sopra la mappa in TV: niente più cartelli sopra le pedine */
+function hudHtml(f,mv,m){
+  const K=mapKeyTokens(), fo=fogOn(m);
+  const L=f.order.map((o,i)=>{ const p=part(o.key); if(!p) return ''; let unk=false;
+    if(p.kind!=='pg'){ const t=K.get(o.key); unk=!t||t.hid||(fo&&!tokSeen(m,t)); if(i===f.turn&&t&&!t.hid) unk=false; }
+    const ph=unk?`<span class="ph">?</span>`:`<span class="ph"${p.img?` style="background-image:url('${esc(p.img)}')"`:''}>${p.img?'':esc(String(p.short||'?')[0])}</span>`;
+    return `<li class="${i===f.turn?'cur':''}${p.hp<=0?' down':''}${p.kind!=='pg'?' foe':''}${unk?' unk':''}" style="--pc:${esc(p.color||'#5b6478')}">${ph}<b>${unk?'???':esc(p.short)}</b></li>`; }).join('');
+  const mvh=mv?`<div class="hud-mv">Movimento <em>${mv.used}/${mv.run}</em>${mv.modes.length?' · '+mv.modes.map(x=>esc(x[0])+' '+x[1]).join(' · '):''}</div>`:'';
+  const lg=(f.log||[])[0]; const lgh=lg?`<div class="hud-log">${esc(lg.t)}</div>`:'';
+  const cn=(live.counters||[]).filter(c=>c.show); const cnh=cn.length?`<div class="hud-cnt">${cn.map(c=>`<div class="${cZero(c)?'zero':''}"><span>${esc(c.label||'')}</span><b>${cDisp(c)}${c.type==='round'?'<small> round</small>':''}</b></div>`).join('')}</div>`:'';
+  return `<div class="hud-rd">${esc(roundLbl(f))}<small>INIZIATIVA</small></div><ol>${L}</ol><div class="hud-side">${cnh}${mvh}${lgh}</div>`;
 }
 function rgMapEl(){ if(!R.mapEl){ const d=document.createElement('div'); d.className='mp-board rg'; d.innerHTML=MAP_SHELL; R.mapEl=d; } return R.mapEl; }
 function mapFree(s,px,py){
   const m=mapS(), cols=+m.cols, rows=mapRows(m); const occ=new Set();
-  m.tokens.forEach(t=>{ const ts=+t.s||1; for(let i=0;i<ts;i++) for(let j=0;j<ts;j++) occ.add((+t.x+i)+','+(+t.y+j)); });
+  m.tokens.forEach(t=>{ if(!tokHere(m,t)) return; const ts=+t.s||1; for(let i=0;i<ts;i++) for(let j=0;j<ts;j++) occ.add((+t.x+i)+','+(+t.y+j)); });
   let best=null, bd=1e9;
   for(let y=0;y<=rows-s;y++) for(let x=0;x<=cols-s;x++){
     let ok=true; for(let i=0;i<s&&ok;i++) for(let j=0;j<s&&ok;j++) if(occ.has((x+i)+','+(y+j))) ok=false;
@@ -4381,7 +4489,7 @@ function mapFree(s,px,py){
 function mapAdd(ref,o){
   const m=mapS(), rows=mapRows(m), s=(o&&o.s)||1; const pg=ref.startsWith('pg:');
   const pos=mapFree(s,pg?2:(+m.cols-3),Math.floor(rows/2));
-  const t=Object.assign({id:rid(),ref,x:pos.x,y:pos.y,s,hid:false},o||{}); m.tokens.push(t); return t;
+  const t=Object.assign({id:rid(),ref,x:pos.x,y:pos.y,s,hid:false},o||{}); if(lvlOf(mapKey(m))) t.bg=mapKey(m); m.tokens.push(t); return t;
 }
 function mapSectionHtml(){
   const m=mapS(); const sel=m.tokens.find(t=>t.id===R.mapSel); const claimed=new Set();
@@ -4392,14 +4500,16 @@ function mapSectionHtml(){
     <div class="rg-row" style="align-items:center"><label class="rg-vol">Sfondo <select id="mpBg" aria-label="Sfondo del tavolo">${opt('','— la scena in onda —',m.bg||'')}${R.scenes.map(s=>opt(s.id,s.title||'Scena',m.bg||'')).join('')}</select></label>
       <label class="rg-chk"><input type="checkbox" id="mpGrid"${m.grid?' checked':''}> Griglia</label>
       <span class="hint" style="margin:0">Caselle in larghezza</span><button class="btn sm" data-rg="mpcols" data-d="-2" aria-label="Caselle più grandi">−</button><b>${m.cols}</b><button class="btn sm" data-rg="mpcols" data-d="2" aria-label="Caselle più piccole">+</button></div>
+    ${(()=>{ const k=mapKey(m), L=lvlOf(k); if(!L) return ''; return `<div class="mp-lvls"><b>Piano:</b>${lvlScenes(L.g).map(sc=>{ const n=m.tokens.filter(t=>t.bg===sc.id&&!t.ref.startsWith('png:obj')).length; return `<button class="btn sm${sc.id===k?' primary':''}" data-rg="mplvl" data-v="${esc(sc.id)}">${esc(sc.lvl.name||sc.title)}${n?`<small>(${n})</small>`:''}</button>`; }).join('')}</div>`; })()}
+    ${live.fight?'<details class="mp-tools"'+(R.mpTools?' open':'')+'><summary>Nebbia, muri, porte e scale</summary>':''}
     ${(()=>{ const fg=fogS(m), nW=wallsOf(m).length, tool=(k,l)=>`<button class="btn sm${R.wallTool===k?' primary':''}" data-rg="mpwall" data-v="${k}">${l}</button>`; return `<div class="rg-row mp-fogbar" style="align-items:center"><label class="rg-chk"><input type="checkbox" id="mpFog"${fg.on?' checked':''}> Nebbia di esplorazione</label>${fg.on?`<label class="rg-vol">Vista dei PG <select id="mpFogR" aria-label="Raggio di vista dei PG">${[[4,'4 caselle'],[6,'6 caselle'],[8,'8 caselle'],[12,'12 caselle'],[40,'Senza limite']].map(([n,l])=>opt(String(n),l,String(fg.r))).join('')}</select></label>
       <button class="btn sm${R.fogBrush==='show'?' primary':''}" data-rg="mpfogb" data-v="show">Pennello: scopri</button><button class="btn sm${R.fogBrush==='hide'?' primary':''}" data-rg="mpfogb" data-v="hide">Pennello: copri</button>
       <button class="btn sm ghost" data-rg="mpfogall" data-v="1">Scopri tutto</button><button class="btn sm ghost" data-rg="mpfogall" data-v="0">Copri tutto</button>`:''}</div>
-    <div class="rg-row mp-fogbar" style="align-items:center"><span class="hint" style="margin:0">Muri e porte (${nW}) · scale (${linksOf(m).length})</span>${tool('wall','Disegna muri')}${tool('door','Disegna porte')}${tool('stair','Disegna scale')}${tool('erase','Gomma')}${nW?`<button class="btn sm ghost" data-rg="mpwallclr">Cancella tutti</button>`:''}</div>`; })()}
+    <div class="rg-row mp-fogbar" style="align-items:center"><span class="hint" style="margin:0">Muri e porte (${nW}) · scale (${linksOf(m).length})</span>${tool('wall','Disegna muri')}${tool('door','Disegna porte')}${tool('stair','Disegna scale')}${tool('erase','Gomma')}${nW?`<button class="btn sm ghost" data-rg="mpwallclr">Cancella tutti</button>`:''}</div>`; })()}${live.fight?'</details>':''}
     <div id="rgMapSlot" class="mp-slot${(R.fogBrush&&fogOn(m))||R.wallTool?' brushing':''}"></div>
-    <p class="hint" style="margin:6px 0 0">${fogOn(m)?'Nebbia attiva: i PG vedono quello che i muri non coprono; dove sono già passati resta in penombra. Sulla TV i nemici si vedono solo se un PG li ha in vista. Tocca il pallino di una porta per aprirla o chiuderla. ':''}${R.wallTool==='stair'?'Trascina un rettangolo sopra la scala, poi scrivi la lettera (A, B…) e il piano: le scale con la stessa lettera sono collegate. ':R.wallTool?'Disegna trascinando da un punto all\'altro: i muri si agganciano a metà casella. Con la gomma tocchi un muro o una scala per toglierli. Ripremi lo strumento per uscire. ':''}Trascina le pedine: sulla TV scorrono fino alla nuova casella. Tocca una pedina per le opzioni. Doppio tocco su un punto vuoto: un segnale lampeggia sulla TV.</p>
+    <p class="hint" style="margin:6px 0 0${live.fight?';display:none':''}">${fogOn(m)?'Nebbia attiva: i PG vedono quello che i muri non coprono; dove sono già passati resta in penombra. Sulla TV i nemici si vedono solo se un PG li ha in vista. Tocca il pallino di una porta per aprirla o chiuderla. ':''}${R.wallTool==='stair'?'Trascina un rettangolo sopra la scala, poi scrivi la lettera (A, B…) e il piano: le scale con la stessa lettera sono collegate. ':R.wallTool?'Disegna trascinando da un punto all\'altro: i muri si agganciano a metà casella. Con la gomma tocchi un muro o una scala per toglierli. Ripremi lo strumento per uscire. ':''}Trascina le pedine: sulla TV scorrono fino alla nuova casella. Tocca una pedina per le opzioni; se è su una scala compare il menu per cambiare piano. Doppio tocco su un punto vuoto: un segnale lampeggia sulla TV.</p>
     ${si?`<div class="rg-row mp-selbar" style="align-items:center"><b>${esc(si.name)}</b><span class="hint" style="margin:0">Grandezza</span>${[1,2,3,4].map(n=>`<button class="btn sm${(+sel.s||1)===n?' primary':''}" data-rg="mpsize" data-v="${n}">${n}×${n}</button>`).join('')}
-      ${(()=>{ const st=stairOf(m,sel); if(!st) return ''; const L=linksOf(m); return `<span class="mp-stairbar">Scala ${esc(st.k)} →${L.map((l,i)=>l!==st&&l.k===st.k?`<button class="btn sm primary" data-rg="mpstair" data-v="${i}">${esc(l.f)}</button>`:'').join('')}</span>`; })()}<button class="btn sm" data-rg="mphide">${sel.hid?'Mostra ai giocatori':'Nascondi ai giocatori'}</button><button class="btn sm ghost" data-rg="mpdel">Togli dal tavolo</button><button class="btn sm ghost" data-rg="mpdesel">Chiudi</button></div>`:''}
+      ${(()=>{ const D=stairDest(m,sel); if(!D||!D.out.length) return ''; return `<span class="mp-stairbar">Scala ${esc(D.st.k)} →${D.out.map((d,i)=>`<button class="btn sm primary" data-rg="mpstair" data-v="${i}">${esc(d.name)}</button>`).join('')}</span>`; })()}<button class="btn sm" data-rg="mphide">${sel.hid?'Mostra ai giocatori':'Nascondi ai giocatori'}</button><button class="btn sm ghost" data-rg="mpdel">Togli dal tavolo</button><button class="btn sm ghost" data-rg="mpdesel">Chiudi</button></div>`:''}
     <div class="rg-sub">Aggiungi pedine</div>
     <div class="rg-row">${missPg.length?`<button class="btn sm primary" data-rg="mpallpg">Tutti i PG</button>${missPg.map(c=>`<button class="btn sm" data-rg="mpaddpg" data-id="${esc(c.id)}">+ ${esc(String(c.name||c.hero||'PG').split(/\s+/)[0])}</button>`).join('')}`:'<span class="hint" style="margin:0">Tutti i PG sono sul tavolo.</span>'}</div>
     <div class="rg-row"><select id="mpPng" aria-label="PNG o nemico da aggiungere">${foldersAll().map(fo=>{ const L=R.pngs.filter(p=>folderOf(p)===fo); return L.length?`<optgroup label="${esc(fo)}">${L.map(p=>opt(p.id,p.name||p.hero||'PNG','')).join('')}</optgroup>`:''; }).join('')}</select><button class="btn sm" data-rg="mpaddpng">+ Aggiungi</button>
@@ -4407,7 +4517,7 @@ function mapSectionHtml(){
       ${m.tokens.length?`<button class="btn sm ghost" data-rg="mpclear">Svuota il tavolo</button>`:''}</div></section>`;
 }
 document.addEventListener('change',e=>{ const t=e.target; if(!t.closest||!t.closest('#rgMap')) return;
-  if(t.id==='mpBg'){ mapS().bg=t.value; saveLive(); }
+  if(t.id==='mpBg'){ const m=mapS(); if(t.value) mapGo(m,t.value); else m.bg=''; R.mapSel=''; fogReveal(m); saveLive(); }
   else if(t.id==='mpFog'){ const f=fogS(); f.on=t.checked; if(!f.on) R.fogBrush=''; fogReveal(); saveLive(); renderRegia(); }
   else if(t.id==='mpFogR'){ fogS().r=+t.value||4; fogReveal(); saveLive(); }
   else if(t.id==='mpGrid'){ mapS().grid=t.checked; saveLive(); } });
@@ -4420,7 +4530,8 @@ document.addEventListener('click',e=>{
   else if(a==='mpaddpng'){ const id=($('#mpPng')||{}).value; if(!id) return; const p=pngOf(id); R.mapSel=mapAdd('png:'+id,{s:/gigante|robot-0|zero/i.test((p&&(p.name+' '+p.id))||'')?3:1}).id; }
   else if(a==='mpaddfoes'){ (live.fight.enemies||[]).forEach(en=>{ if(!m.tokens.some(t=>t.ek===en.k)) mapAdd('png:'+en.png,{ek:en.k}); }); }
   else if(a==='mpwall'){ R.wallTool=R.wallTool===b.dataset.v?'':b.dataset.v; R.fogBrush=''; renderRegia(); return; }
-  else if(a==='mpstair'){ const t=m.tokens.find(x=>x.id===R.mapSel), dst=linksOf(m)[+b.dataset.v]; if(t&&dst){ stairMove(m,t,dst); R._vis=null; fogReveal(m); } }
+  else if(a==='mpstair'){ const t=m.tokens.find(x=>x.id===R.mapSel), D=t&&stairDest(m,t), d=D&&D.out[+b.dataset.v]; if(t&&d) stairGo(m,t,d); }
+  else if(a==='mplvl'){ mapGo(m,b.dataset.v); R.mapSel=''; fogReveal(m); }
   else if(a==='mpwallclr'){ if(!confirm('Cancello tutti i muri e le porte di questa mappa?')) return; wallsOf(m).length=0; R._vis=null; }
   else if(a==='mpfogb'){ R.fogBrush=R.fogBrush===b.dataset.v?'':b.dataset.v; R.wallTool=''; renderRegia(); return; }
   else if(a==='mpfogall'){ const f=fogS(m); f.v=(b.dataset.v==='1'?'1':'0').repeat(f.v.length); if(b.dataset.v!=='1') fogReveal(m); }
@@ -4445,7 +4556,7 @@ function turnKey(){ const f=live.fight; return f&&f.order&&f.order.length?f.roun
 function ensureOrigins(){ const m=mapS(), tk=turnKey(); if(!tk) return; if(!m.org||m.org.tk!==tk){ const pos={}; m.tokens.forEach(t=>pos[t.id]=[+t.x,+t.y]); m.org={tk,pos}; } }
 function originOf(t){ const m=mapS(), tk=turnKey(); if(tk&&m.org&&m.org.tk===tk&&m.org.pos[t.id]) return m.org.pos[t.id]; return null; }
 /* chiave del combattente (pg:… / en:…) → pedina */
-function mapKeyTokens(){ const res=new Map(), claimed=new Set(); mapS().tokens.forEach(t=>{ if(t.ref.startsWith('pg:')) res.set(t.ref,t); else { const e=mapEnemyOf(t,claimed); if(e) res.set('en:'+e.k,t); } }); return res; }
+function mapKeyTokens(){ const res=new Map(), claimed=new Set(), m=mapS(); m.tokens.forEach(t=>{ if(!tokHere(m,t)) return; if(t.ref.startsWith('pg:')) res.set(t.ref,t); else { const e=mapEnemyOf(t,claimed); if(e) res.set('en:'+e.k,t); } }); return res; }
 function tokDist(a,b){ const as=+a.s||1, bs=+b.s||1;
   const gx=Math.max(0,+b.x-(+a.x+as),+a.x-(+b.x+bs)), gy=Math.max(0,+b.y-(+a.y+as),+a.y-(+b.y+bs)); return Math.max(gx,gy)+1; }
 function mapDistHtml(){
@@ -4549,12 +4660,13 @@ document.addEventListener('pointerup',e=>mapDrop(e,false));
 document.addEventListener('pointercancel',e=>mapDrop(e,true));
 /* doppio tocco su un punto vuoto: segnale sulla TV */
 document.addEventListener('pointerup',e=>{
-  const board=e.target.closest&&e.target.closest('.mp-board'); if(!board||!mapCanEdit(board)||e.target.closest('.mp-tok')) return;
+  const board=e.target.closest&&e.target.closest('.mp-board'); if(!board||!mapCanEdit(board)||e.target.closest('.mp-tok')||e.target.closest('.mp-stairpop')) return;
   const r=board.getBoundingClientRect(); const x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height; const now=Date.now();
   if(now-mapTap.at<380&&Math.hypot(e.clientX-mapTap.x,e.clientY-mapTap.y)<30){ mapS().ping={x,y,at:now}; mapTap.at=0; saveLive(); }
   else mapTap={at:now,x:e.clientX,y:e.clientY};
 });
 
+document.addEventListener('toggle',e=>{ const d=e.target; if(!d.classList) return; if(d.classList.contains('rg-more')) R.moreOpen=d.open; else if(d.classList.contains('mp-tools')) R.mpTools=d.open; },true);
 /* ---------- aggiornamenti ---------- */
 let raf=0;
 function refresh(){ if(raf) return; raf=requestAnimationFrame(()=>{ raf=0; renderNav(); if(R.view==='regia'&&!R.drag){ const ae=document.activeElement; const typing=ae&&ae.closest&&ae.closest('#viewRegia')&&(/TEXTAREA|SELECT/.test(ae.tagName)||(ae.tagName==='INPUT'&&!/checkbox|range|color/.test(ae.type))); if(!typing) renderRegia(); } if(R.view==='schermo'){ renderTV(); checkFx(); } }); }
